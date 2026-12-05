@@ -1,0 +1,112 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Carbon Platform Third-Party GHG Measurement",
+  "description": "Provisional contract for synthetic third-party GHG measurements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measurement_id",
+    "provider_id",
+    "data_origin",
+    "site_id",
+    "timestamp_utc",
+    "gas",
+    "measurement_type",
+    "value",
+    "unit",
+    "method",
+    "uncertainty",
+    "instrument_id",
+    "version"
+  ],
+  "properties": {
+    "measurement_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_origin": {
+      "const": "synthetic"
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "gas": {
+      "type": "string",
+      "enum": ["CO2", "CH4", "N2O"]
+    },
+    "measurement_type": {
+      "type": "string",
+      "enum": ["concentration", "flux"]
+    },
+    "value": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertainty": {
+      "type": "number",
+      "minimum": 0
+    },
+    "instrument_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "measurement_type": {
+            "const": "concentration"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "minimum": 0
+          },
+          "unit": {
+            "enum": ["ppm", "ppb"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "measurement_type": {
+            "const": "flux"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unit": {
+            "enum": ["umol/m2/s"]
+          }
+        }
+      }
+    }
+  ]
+}

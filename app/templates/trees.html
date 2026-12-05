@@ -1,0 +1,1341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Platform | Tree Registry</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6f4;
+    color: #193a2b;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 26px 35px;
+    background: #174a34;
+    color: white;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #d6e9dd;
+}
+
+header a {
+    color: white;
+}
+
+main {
+    max-width: 1200px;
+    padding: 0 18px;
+    margin: 25px auto;
+}
+
+.card, .stat {
+    background: white;
+    border: 1px solid #dbe6de;
+    border-radius: 12px;
+}
+
+.card {
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin: 0 0 15px;
+    font-size: 19px;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 0 0 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #c4d3c9;
+    border-radius: 7px;
+    padding: 11px;
+    font: inherit;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    background: #23734e;
+    color: white;
+    padding: 11px 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #155a39;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #5b7063;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.controls .field {
+    flex: 1;
+    min-width: 210px;
+}
+
+.info {
+    font-size: 13px;
+    color: #60776a;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    padding: 20px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 29px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e0e9e2;
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    background: #edf4ef;
+    white-space: nowrap;
+}
+
+.small-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+    margin: 2px;
+    white-space: nowrap;
+}
+
+.empty {
+    color: #6a7a70;
+    text-align: center;
+    padding: 42px 12px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 440px;
+    overflow-y: auto;
+    background: #172d23;
+    color: #e4f4e8;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+#message {
+    margin: 14px 0 0;
+    font-size: 14px;
+}
+
+#message.error {
+    color: #b12f2f;
+}
+
+#message.success {
+    color: #17683b;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.result-card {
+    border: 1px solid #dce7df;
+    background: #edf4ef;
+    border-radius: 9px;
+    padding: 16px;
+}
+
+.result-card strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    padding: 13px 15px;
+    background: #f8f1dc;
+    border-left: 4px solid #c58a35;
+    border-radius: 6px;
+    margin: 12px 0;
+}
+
+.result-meta {
+    line-height: 1.7;
+}
+
+@media (max-width: 750px) {
+    .stats, .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    header {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Carbon Platform</h1>
+    <p>
+        Day 17 — Tree Registry |
+        <a href="/tree-map">Open Tree Location Map</a>
+    </p>
+</header>
+
+<main>
+
+    <!-- AUTHENTICATION -->
+
+    <section class="card">
+        <h2>1. Registry Authentication</h2>
+
+        <label for="token">Development Access Token</label>
+
+        <input
+            id="token"
+            type="password"
+            placeholder="Paste Field Officer, Admin or Auditor token"
+            autocomplete="off"
+        >
+
+        <p class="info">
+            Local development access only. Farmer access
+            is currently restricted. Tokens are not
+            stored in browser storage.
+        </p>
+
+        <div class="controls">
+            <button id="connectBtn" type="button">
+                Connect and Load Trees
+            </button>
+
+            <button
+                id="clearTokenBtn"
+                type="button"
+                class="secondary"
+            >
+                Clear Token
+            </button>
+        </div>
+
+        <p id="message" role="status">
+            Enter a development token to connect.
+        </p>
+    </section>
+
+    <!-- SUMMARY -->
+
+    <section class="stats" aria-label="Tree registry statistics">
+
+        <div class="stat">
+            Total Matching Trees
+            <strong id="totalTrees">—</strong>
+        </div>
+
+        <div class="stat">
+            Trees on This Page
+            <strong id="pageTrees">—</strong>
+        </div>
+
+        <div class="stat">
+            Trees With Coordinates
+            <strong id="locationTrees">—</strong>
+            <p class="info">On the current page</p>
+        </div>
+
+    </section>
+
+    <!-- SEARCH -->
+
+    <section class="card">
+        <h2>2. Search Tree Registry</h2>
+
+        <div class="controls">
+
+            <div class="field">
+                <label for="search">
+                    Search by tree tag, species or plot
+                </label>
+
+                <input
+                    id="search"
+                    type="search"
+                    maxlength="80"
+                    placeholder="Example: Coconut or TREE-001"
+                >
+            </div>
+
+            <button id="searchBtn" type="button">
+                Search
+            </button>
+
+            <button
+                id="resetSearchBtn"
+                type="button"
+                class="secondary"
+            >
+                Clear Search
+            </button>
+
+        </div>
+
+        <p class="info">
+            Records come from PostgreSQL. Day 16 approved
+            staging submissions are not automatically
+            published to the registry.
+        </p>
+    </section>
+
+    <!-- TREE TABLE -->
+
+    <section class="card">
+        <h2>3. Registered Trees</h2>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Tree ID</th>
+                        <th>Tree Tag</th>
+                        <th>Species</th>
+                        <th>Plot</th>
+                        <th>Status</th>
+                        <th>Latest Measurement</th>
+                        <th>Coordinates</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="treeRows">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Connect to load registered trees.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="pagination">
+
+            <button
+                id="previousBtn"
+                type="button"
+                class="secondary"
+                disabled
+            >
+                Previous
+            </button>
+
+            <span id="pageInfo">Page 1</span>
+
+            <button
+                id="nextBtn"
+                type="button"
+                disabled
+            >
+                Next
+            </button>
+
+        </div>
+    </section>
+
+    <!-- TREE DETAILS -->
+
+    <section class="card">
+        <h2>4. Individual Tree Details</h2>
+
+        <p class="info">
+            Click View next to a tree to see its
+            full registry details.
+        </p>
+
+        <pre id="detailsOutput">No tree selected.</pre>
+    </section>
+
+    <!-- CO2 RESULTS -->
+
+    <section class="card" id="co2Section">
+
+        <h2>5. Per-Tree CO₂ Results &amp; Uncertainty</h2>
+
+        <p class="info">
+            Click CO₂ Results beside a tree.
+            The application reads saved outputs
+            from completed model runs.
+            It does not calculate new results here.
+        </p>
+
+        <div id="co2Output" aria-live="polite">
+            No tree selected for CO₂ analysis.
+        </div>
+
+        <p class="info">
+            Net CO₂-equivalent removal is reported
+            for the model's stated period.
+            It is not automatically annual absorption,
+            total carbon stock or verified carbon credits.
+        </p>
+
+    </section>
+
+    <!-- NOTES -->
+
+    <section class="card">
+
+        <h2>Development Notes</h2>
+
+        <p class="info">
+            This webpage is read-only.
+            The five DAY17_SYNTHETIC_MAP_ trees
+            are fictional test records.
+
+            No per-tree CO₂ results have been stored
+            for them so far.
+
+            Do not use demonstration records or
+            unverified model outputs for environmental
+            reporting.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+
+const API_TREES = "/api/trees";
+const API_RESULTS = "/api/tree-results";
+
+const PAGE_SIZE = 25;
+
+const byId = id => document.getElementById(id);
+
+const tokenInput = byId("token");
+const searchInput = byId("search");
+const treeRows = byId("treeRows");
+const detailsOutput = byId("detailsOutput");
+const co2Output = byId("co2Output");
+
+let offset = 0;
+let searchTerm = "";
+let totalRecords = 0;
+let sessionVersion = 0;
+
+
+// ==========================================
+// 2. STATUS MESSAGE
+// ==========================================
+
+function setMessage(text, isError = false) {
+
+    const node = byId("message");
+
+    node.textContent = text;
+
+    node.className = isError
+        ? "error"
+        : "success";
+}
+
+
+// ==========================================
+// 3. EMPTY TREE TABLE
+// ==========================================
+
+function showEmpty(text) {
+
+    treeRows.replaceChildren();
+
+    const row = document.createElement("tr");
+
+    const item = document.createElement("td");
+
+    item.colSpan = 8;
+    item.className = "empty";
+    item.textContent = text;
+
+    row.appendChild(item);
+    treeRows.appendChild(row);
+}
+
+
+// ==========================================
+// 4. CLEAR DISPLAYED DATA
+// ==========================================
+
+function clearDisplayedData() {
+
+    sessionVersion += 1;
+
+    totalRecords = 0;
+    offset = 0;
+
+    byId("totalTrees").textContent = "—";
+    byId("pageTrees").textContent = "—";
+    byId("locationTrees").textContent = "—";
+    byId("pageInfo").textContent = "Page 1";
+
+    byId("previousBtn").disabled = true;
+    byId("nextBtn").disabled = true;
+
+    detailsOutput.textContent =
+        "No tree selected.";
+
+    co2Output.textContent =
+        "No tree selected for CO₂ analysis.";
+
+    showEmpty("Connect to load registered trees.");
+}
+
+
+// ==========================================
+// 5. CLEAR TOKEN
+// ==========================================
+
+function clearToken() {
+
+    tokenInput.value = "";
+
+    clearDisplayedData();
+
+    setMessage("Development token cleared.");
+}
+
+
+// ==========================================
+// 6. CREATE TABLE CELL
+// ==========================================
+
+function addCell(row, value) {
+
+    const td = document.createElement("td");
+
+    td.textContent =
+        value === null ||
+        value === undefined ||
+        value === ""
+            ? "—"
+            : String(value);
+
+    row.appendChild(td);
+
+    return td;
+}
+
+
+// ==========================================
+// 7. FORMAT MEASUREMENTS
+// ==========================================
+
+function measurementText(measurement) {
+
+    if (!measurement) {
+        return "Not measured";
+    }
+
+    const parts = [];
+
+    if (
+        measurement.dbh_cm !== null &&
+        measurement.dbh_cm !== undefined
+    ) {
+        parts.push(
+            "DBH: " + measurement.dbh_cm + " cm"
+        );
+    }
+
+    if (
+        measurement.height_m !== null &&
+        measurement.height_m !== undefined
+    ) {
+        parts.push(
+            "Height: " + measurement.height_m + " m"
+        );
+    }
+
+    return parts.length
+        ? parts.join(" | ")
+        : "No dimensions";
+}
+
+
+// ==========================================
+// 8. FORMAT COORDINATES
+// ==========================================
+
+function coordinatesText(location) {
+
+    if (!location) {
+        return "Unavailable";
+    }
+
+    const lat = Number(location.latitude);
+    const lon = Number(location.longitude);
+
+    if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lon)
+    ) {
+        return "Unavailable";
+    }
+
+    return (
+        lat.toFixed(5) +
+        ", " +
+        lon.toFixed(5)
+    );
+}
+
+
+// ==========================================
+// 9. AUTHENTICATED API REQUEST
+// ==========================================
+
+async function apiGet(path) {
+
+    const token = tokenInput.value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Enter a development access token first."
+        );
+    }
+
+    const response = await fetch(path, {
+
+        method: "GET",
+
+        headers: {
+            Authorization: "Bearer " + token
+        },
+
+        cache: "no-store"
+    });
+
+    const payload = await response.json().catch(
+        () => ({})
+    );
+
+    if (!response.ok) {
+
+        const description =
+            typeof payload.detail === "string"
+                ? payload.detail
+                : JSON.stringify(payload);
+
+        throw new Error(
+            "HTTP " +
+            response.status +
+            ": " +
+            description
+        );
+    }
+
+    return payload;
+}
+
+
+// ==========================================
+// 10. ACTION BUTTON
+// ==========================================
+
+function createActionButton(label, callback) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "small-btn";
+    button.textContent = label;
+
+    button.addEventListener(
+        "click",
+        callback
+    );
+
+    return button;
+}
+
+
+// ==========================================
+// 11. DISPLAY TREE REGISTRY
+// ==========================================
+
+function renderTrees(trees) {
+
+    treeRows.replaceChildren();
+
+    if (trees.length === 0) {
+
+        showEmpty(
+            "No trees found in the registry."
+        );
+
+        return;
+    }
+
+    for (const tree of trees) {
+
+        const row = document.createElement("tr");
+
+        addCell(row, tree.tree_id);
+        addCell(row, tree.tree_tag);
+        addCell(row, tree.species?.common_name);
+        addCell(row, tree.plot?.plot_code);
+        addCell(row, tree.tree_status);
+
+        addCell(
+            row,
+            measurementText(
+                tree.latest_measurement
+            )
+        );
+
+        addCell(
+            row,
+            coordinatesText(
+                tree.location
+            )
+        );
+
+        const actionCell =
+            document.createElement("td");
+
+        // View tree details
+
+        actionCell.appendChild(
+            createActionButton(
+                "View",
+                () => viewTree(tree.tree_id)
+            )
+        );
+
+        // View carbon results
+
+        actionCell.appendChild(
+            createActionButton(
+                "CO₂ Results",
+                () => viewCo2Result(tree.tree_id)
+            )
+        );
+
+        row.appendChild(actionCell);
+        treeRows.appendChild(row);
+    }
+}
+
+
+// ==========================================
+// 12. LOAD TREE REGISTRY
+// ==========================================
+
+async function loadTrees(resetPage = false) {
+
+    if (resetPage) {
+
+        offset = 0;
+        searchTerm = searchInput.value.trim();
+    }
+
+    const version = ++sessionVersion;
+
+    setMessage("Loading tree registry...");
+
+    try {
+
+        const query = new URLSearchParams({
+
+            search: searchTerm,
+            limit: String(PAGE_SIZE),
+            offset: String(offset)
+        });
+
+        const data = await apiGet(
+            API_TREES + "?" + query.toString()
+        );
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        if (
+            !Array.isArray(data.items) ||
+            !Number.isInteger(data.total)
+        ) {
+            throw new Error(
+                "Unexpected tree registry response."
+            );
+        }
+
+        totalRecords = data.total;
+
+        renderTrees(data.items);
+
+        byId("totalTrees").textContent =
+            data.total;
+
+        byId("pageTrees").textContent =
+            data.items.length;
+
+        byId("locationTrees").textContent =
+            data.items.filter(
+                item => item.location !== null
+            ).length;
+
+        byId("pageInfo").textContent =
+            "Page " +
+            (Math.floor(offset / PAGE_SIZE) + 1);
+
+        byId("previousBtn").disabled =
+            offset === 0;
+
+        byId("nextBtn").disabled =
+            offset + data.items.length >= totalRecords;
+
+        detailsOutput.textContent =
+            "Select a tree to view details.";
+
+        co2Output.textContent =
+            "Select CO₂ Results beside a tree.";
+
+        if (data.total === 0) {
+
+            setMessage(
+                "Connected successfully. " +
+                "No matching trees found."
+            );
+
+        } else {
+
+            setMessage(
+                "Connected successfully. " +
+                data.total +
+                " matching tree(s)."
+            );
+        }
+
+    } catch (error) {
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        showEmpty(
+            "Unable to load tree registry."
+        );
+
+        byId("previousBtn").disabled = true;
+        byId("nextBtn").disabled = true;
+
+        setMessage(
+            error.message,
+            true
+        );
+    }
+}
+
+
+// ==========================================
+// 13. VIEW INDIVIDUAL TREE
+// ==========================================
+
+async function viewTree(treeId) {
+
+    const version = sessionVersion;
+
+    detailsOutput.textContent =
+        "Loading tree details...";
+
+    try {
+
+        const data = await apiGet(
+            API_TREES +
+            "/" +
+            encodeURIComponent(treeId)
+        );
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        detailsOutput.textContent =
+            JSON.stringify(
+                data.tree,
+                null,
+                2
+            );
+
+    } catch (error) {
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        detailsOutput.textContent =
+            "ERROR: " + error.message;
+    }
+}
+
+
+// ==========================================
+// 14. SAFE TEXT ELEMENT
+// ==========================================
+
+function appendText(
+    container,
+    text,
+    tag = "p",
+    className = ""
+) {
+
+    const element =
+        document.createElement(tag);
+
+    element.textContent = String(text);
+
+    if (className) {
+        element.className = className;
+    }
+
+    container.appendChild(element);
+
+    return element;
+}
+
+
+// ==========================================
+// 15. FORMAT CO2 NUMBERS
+// ==========================================
+
+function formatKg(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "Unavailable";
+    }
+
+    const numeric = Number(value);
+
+    return Number.isFinite(numeric)
+        ? numeric.toFixed(2) + " kg CO₂e"
+        : "Unavailable";
+}
+
+
+// ==========================================
+// 16. DISPLAY CO2 MODEL RESULTS
+// ==========================================
+
+function renderCo2Result(data) {
+
+    co2Output.replaceChildren();
+
+    appendText(
+        co2Output,
+        "Tree: " + (data.tree_tag || data.tree_id),
+        "h3"
+    );
+
+    // Synthetic tree warning
+
+    if (data.is_synthetic_demo) {
+
+        appendText(
+            co2Output,
+            "SYNTHETIC DEMONSTRATION TREE — " +
+            "not a real field observation or " +
+            "verified carbon removal.",
+            "p",
+            "notice"
+        );
+    }
+
+    // No saved model result
+
+    if (
+        !data.model_result_available ||
+        !data.result
+    ) {
+
+        appendText(
+            co2Output,
+            "No CO₂ results available for this tree."
+        );
+
+        appendText(
+            co2Output,
+            "No result from a completed model run " +
+            "has been saved in PostgreSQL."
+        );
+
+        return;
+    }
+
+    // Model result available
+
+    const result = data.result;
+    const values = result.uncertainty || {};
+
+    appendText(
+        co2Output,
+        "Metric: Net CO₂-equivalent removal " +
+        "over the reporting period."
+    );
+
+    appendText(
+        co2Output,
+        "Reporting period: " +
+        result.period_start +
+        " to " +
+        result.period_end
+    );
+
+    // P5, Median and P95 cards
+
+    const grid = document.createElement("div");
+
+    grid.className = "results-grid";
+
+    const metrics = [
+
+        [
+            "P5 (5th percentile)",
+            values.p05_kgco2e
+        ],
+
+        [
+            "Median (50th percentile)",
+            values.median_kgco2e
+        ],
+
+        [
+            "P95 (95th percentile)",
+            values.p95_kgco2e
+        ]
+    ];
+
+    for (const item of metrics) {
+
+        const card = document.createElement("div");
+
+        card.className = "result-card";
+
+        appendText(
+            card,
+            item[0],
+            "span"
+        );
+
+        appendText(
+            card,
+            formatKg(item[1]),
+            "strong"
+        );
+
+        grid.appendChild(card);
+    }
+
+    co2Output.appendChild(grid);
+
+    // Uncertainty explanation
+
+    appendText(
+        co2Output,
+        "The P5–P95 range describes the central " +
+        "90% of simulated estimates when these " +
+        "percentiles are derived from a simulation. " +
+        "It is not automatically a calibrated " +
+        "confidence interval.",
+        "p",
+        "info"
+    );
+
+    // Quality score
+
+    const quality =
+        result.quality_score === null ||
+        result.quality_score === undefined
+            ? "Not assessed"
+            : result.quality_score + "/100";
+
+    // Model metadata
+
+    const metadata =
+        document.createElement("div");
+
+    metadata.className = "result-meta";
+
+    appendText(
+        metadata,
+        "Model version: " +
+        (result.model_version || "Unavailable")
+    );
+
+    appendText(
+        metadata,
+        "Model tier: " +
+        (result.model_tier ?? "Unavailable")
+    );
+
+    appendText(
+        metadata,
+        "Verification status: " +
+        (result.verification_status || "Unknown")
+    );
+
+    appendText(
+        metadata,
+        "Data quality score: " + quality
+    );
+
+    co2Output.appendChild(metadata);
+
+    appendText(
+        co2Output,
+        "These stored model outputs are not proof " +
+        "of scientifically verified CO₂ removal.",
+        "p",
+        "notice"
+    );
+}
+
+
+// ==========================================
+// 17. FETCH CO2 RESULTS FOR SELECTED TREE
+// ==========================================
+
+async function viewCo2Result(treeId) {
+
+    const version = sessionVersion;
+
+    co2Output.textContent =
+        "Loading CO₂ results...";
+
+    try {
+
+        const data = await apiGet(
+            API_RESULTS +
+            "/" +
+            encodeURIComponent(treeId)
+        );
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        renderCo2Result(data);
+
+        byId("co2Section").scrollIntoView({
+
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        if (version !== sessionVersion) {
+            return;
+        }
+
+        co2Output.textContent =
+            "ERROR: " + error.message;
+    }
+}
+
+
+// ==========================================
+// 18. PAGINATION
+// ==========================================
+
+function previousPage() {
+
+    if (offset > 0) {
+
+        offset = Math.max(
+            0,
+            offset - PAGE_SIZE
+        );
+
+        loadTrees(false);
+    }
+}
+
+
+function nextPage() {
+
+    if (
+        offset + PAGE_SIZE <
+        totalRecords
+    ) {
+
+        offset += PAGE_SIZE;
+
+        loadTrees(false);
+    }
+}
+
+
+// ==========================================
+// 19. SEARCH RESET
+// ==========================================
+
+function resetSearch() {
+
+    searchInput.value = "";
+    searchTerm = "";
+
+    loadTrees(true);
+}
+
+
+// ==========================================
+// 20. BUTTON EVENT LISTENERS
+// ==========================================
+
+byId("connectBtn").addEventListener(
+    "click",
+    () => loadTrees(true)
+);
+
+byId("clearTokenBtn").addEventListener(
+    "click",
+    clearToken
+);
+
+byId("searchBtn").addEventListener(
+    "click",
+    () => loadTrees(true)
+);
+
+byId("resetSearchBtn").addEventListener(
+    "click",
+    resetSearch
+);
+
+byId("previousBtn").addEventListener(
+    "click",
+    previousPage
+);
+
+byId("nextBtn").addEventListener(
+    "click",
+    nextPage
+);
+
+searchInput.addEventListener(
+    "keydown",
+    event => {
+
+        if (event.key === "Enter") {
+
+            loadTrees(true);
+        }
+    }
+);
+
+tokenInput.addEventListener(
+    "input",
+    () => {
+
+        clearDisplayedData();
+
+        setMessage(
+            "Token changed. Click Connect and Load Trees."
+        );
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+common_name,scientific_name,identity_confirmed,gwdd_density_evidence_available,ipcc_carbon_candidate_available,stomatal_literature_observations,missing_primary_trait_count,missing_primary_traits,research_priority,model_readiness,mentor_signoff
+Coconut,Cocos nucifera,True,True,False,2,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,VALIDATE_PALM_SPECIFIC_MODELS,NOT_READY,PENDING
+Rubber,Hevea brasiliensis,True,True,True,4,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,REVIEW_BIOMASS_AND_GROWTH_MODELS,NOT_READY,PENDING
+Teak,Tectona grandis,True,True,True,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,REVIEW_BIOMASS_AND_GROWTH_MODELS,NOT_READY,PENDING
+Mahogany,,False,False,False,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,CONFIRM_EXACT_SPECIES,NOT_READY,PENDING
+Jackfruit,Artocarpus heterophyllus,True,True,True,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,REVIEW_BIOMASS_AND_GROWTH_MODELS,NOT_READY,PENDING
+Mango,Mangifera indica,True,True,True,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,REVIEW_BIOMASS_AND_GROWTH_MODELS,NOT_READY,PENDING
+Cinnamon,Cinnamomum verum,True,True,True,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,VALIDATE_MANAGEMENT_SPECIFIC_MODELS,NOT_READY,PENDING
+Gliricidia,Gliricidia sepium,True,True,True,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,VALIDATE_MANAGEMENT_SPECIFIC_MODELS,NOT_READY,PENDING
+Tea shade trees,,False,False,False,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,CONFIRM_EXACT_SPECIES,NOT_READY,PENDING
+Arecanut,Areca catechu,True,True,False,0,7,carbon_fraction; root_shoot_ratio; growth_curve_A; growth_curve_k; growth_curve_p; stomatal_density; stomatal_pore_area,VALIDATE_PALM_SPECIFIC_MODELS,NOT_READY,PENDING

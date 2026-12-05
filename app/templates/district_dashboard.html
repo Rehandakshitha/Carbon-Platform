@@ -1,0 +1,1552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Carbon Platform | District Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6f4;
+    color: #193a2b;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #174a34;
+    color: white;
+    padding: 26px 32px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0 0 12px;
+    color: #d5e8dc;
+}
+
+header a {
+    color: white;
+    margin-right: 18px;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1300px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.card, .stat {
+    background: white;
+    border: 1px solid #dce7df;
+    border-radius: 12px;
+}
+
+.card {
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: 19px;
+}
+
+h3 {
+    margin: 12px 0;
+    font-size: 17px;
+}
+
+p {
+    line-height: 1.6;
+}
+
+.info {
+    color: #60766a;
+    font-size: 13px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #bfcec4;
+    border-radius: 7px;
+    font: inherit;
+}
+
+button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 7px;
+    background: #23734e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #185639;
+}
+
+button.secondary {
+    background: #61766a;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.field {
+    flex: 1;
+    min-width: 200px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    padding: 19px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 29px;
+    margin-top: 9px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 18px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr) 45px;
+    gap: 12px;
+    align-items: center;
+    margin: 13px 0;
+    font-size: 13px;
+}
+
+.bar-background {
+    height: 19px;
+    background: #edf3ee;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    background: #34875a;
+    border-radius: 6px;
+}
+
+.bar.demo {
+    background: #cb9342;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    border-bottom: 1px solid #e0e9e2;
+    padding: 12px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    background: #edf4ef;
+    white-space: nowrap;
+}
+
+.small-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.detail-item {
+    background: #edf4ef;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+.detail-item strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 21px;
+}
+
+.notice {
+    background: #fff3dd;
+    border-left: 4px solid #cb9342;
+    padding: 13px 16px;
+    border-radius: 6px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+#message.error {
+    color: #ae3030;
+}
+
+#message.success {
+    color: #177344;
+}
+
+.empty {
+    color: #6b7e72;
+    padding: 20px 0;
+}
+
+@media (max-width: 850px) {
+    .stats, .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-row {
+        grid-template-columns: 100px minmax(0, 1fr) 35px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Carbon Platform</h1>
+    <p>Day 18 — District Analytics Dashboard</p>
+
+    <nav>
+        <a href="/trees">Tree Registry</a>
+        <a href="/tree-map">Tree Location Map</a>
+        <a href="/scenario-planner">Scenario Planner</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- AUTHENTICATION -->
+
+    <section class="card">
+        <h2>1. Dashboard Authentication</h2>
+
+        <div class="controls">
+
+            <div class="field">
+                <label for="token">
+                    Development Access Token
+                </label>
+
+                <input
+                    id="token"
+                    type="password"
+                    placeholder="Field Officer, Admin or Auditor token"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button id="loadBtn" type="button">
+                Connect and Load Dashboard
+            </button>
+
+            <button
+                id="clearBtn"
+                class="secondary"
+                type="button"
+            >
+                Clear Token
+            </button>
+
+        </div>
+
+        <p class="info">
+            Uses authenticated, read-only PostgreSQL data.
+            Tokens are not stored in browser storage.
+        </p>
+
+        <p id="message" role="status">
+            Enter your development token to connect.
+        </p>
+    </section>
+
+    <!-- NATIONAL TOTALS -->
+
+    <section class="stats" aria-label="National registry statistics">
+
+        <div class="stat">
+            Districts
+            <strong id="districtCount">—</strong>
+        </div>
+
+        <div class="stat">
+            Farms
+            <strong id="farmCount">—</strong>
+        </div>
+
+        <div class="stat">
+            Plots
+            <strong id="plotCount">—</strong>
+        </div>
+
+        <div class="stat">
+            Non-Demo Registered Trees
+            <strong id="treeCount">—</strong>
+        </div>
+
+        <div class="stat">
+            Synthetic Demo Trees
+            <strong id="demoCount">—</strong>
+        </div>
+
+        <div class="stat">
+            Trees With Completed Model Results
+            <strong id="resultCount">—</strong>
+        </div>
+
+    </section>
+
+    <!-- FILTERS -->
+
+    <section class="card">
+        <h2>2. District Comparison Filters</h2>
+
+        <div class="controls">
+
+            <div class="field">
+                <label for="provinceFilter">Province</label>
+
+                <select id="provinceFilter">
+                    <option value="all">All Provinces</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="search">Search District</label>
+
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Example: Colombo"
+                >
+            </div>
+
+            <div class="field">
+                <label for="metric">Comparison Metric</label>
+
+                <select id="metric">
+                    <option value="non_demo_registered_trees">
+                        Non-demo registered trees
+                    </option>
+
+                    <option value="synthetic_demo_trees">
+                        Synthetic demo trees
+                    </option>
+
+                    <option value="farm_count">
+                        Farms
+                    </option>
+
+                    <option value="plot_count">
+                        Plots
+                    </option>
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- COMPARISON CHART AND DETAILS -->
+
+    <div class="layout">
+
+        <section class="card">
+            <h2>3. District Comparison</h2>
+
+            <p class="info">
+                Up to ten districts with nonzero values
+                are shown for the selected metric.
+            </p>
+
+            <div id="chart">
+                <p class="empty">
+                    Connect to load district statistics.
+                </p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>4. District Details</h2>
+
+            <label for="districtSelect">
+                Select District
+            </label>
+
+            <select id="districtSelect">
+                <option value="">Connect first</option>
+            </select>
+
+            <div id="districtDetails">
+                <p class="empty">
+                    No district selected.
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FULL DISTRICT TABLE -->
+
+    <section class="card">
+        <h2>5. District Data Table</h2>
+
+        <p class="info">
+            Coverage percentages use non-demo registered
+            trees as the denominator. N/A means coverage
+            cannot be calculated from the available records.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>District</th>
+                        <th>Province</th>
+                        <th>Farms</th>
+                        <th>Plots</th>
+                        <th>Non-Demo Trees</th>
+                        <th>Demo Trees</th>
+                        <th>Measurement Coverage</th>
+                        <th>CO₂ Estimate</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="districtRows">
+                    <tr>
+                        <td colspan="9">
+                            Connect to load districts.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+    </section>
+<!-- ===================================== -->
+<!-- DAY 18 - GHG OBSERVATIONS             -->
+<!-- ===================================== -->
+
+<section class="card" id="ghgSection">
+
+    <h2>6. Third-Party GHG Observations</h2>
+
+    <div class="notice">
+        These measurements are displayed independently
+        from the Carbon Platform's tree carbon models.
+
+        Concentration, gas flux and modelled CO₂ removal
+        are different metrics and cannot be directly
+        added together.
+    </div>
+
+    <h3>GHG Measurement Filters</h3>
+
+    <div class="controls">
+
+        <div class="field">
+            <label for="ghgGas">Gas</label>
+
+            <select id="ghgGas">
+                <option value="">All Gases</option>
+                <option value="CO2">CO₂</option>
+                <option value="CH4">CH₄</option>
+                <option value="N2O">N₂O</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="ghgType">Measurement Type</label>
+
+            <select id="ghgType">
+                <option value="">All Types</option>
+                <option value="concentration">
+                    Concentration
+                </option>
+                <option value="flux">Flux</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="ghgOrigin">Data Origin</label>
+
+            <select id="ghgOrigin">
+                <option value="">All Sources</option>
+                <option value="synthetic">Synthetic</option>
+                <option value="third_party">
+                    Third Party
+                </option>
+            </select>
+        </div>
+
+        <button id="loadGhgBtn" type="button">
+            Load GHG Measurements
+        </button>
+
+    </div>
+
+    <p id="ghgMessage" role="status" class="info">
+        Enter your development token above,
+        then load GHG measurements.
+    </p>
+
+    <div class="stats">
+
+        <div class="stat">
+            Matching Measurements
+            <strong id="ghgTotal">—</strong>
+        </div>
+
+        <div class="stat">
+            Synthetic Measurements
+            <strong id="ghgSynthetic">—</strong>
+        </div>
+
+        <div class="stat">
+            Third-Party-Labelled Measurements
+            <strong id="ghgThirdParty">—</strong>
+        </div>
+
+    </div>
+
+    <h3>Stored GHG Observations</h3>
+
+    <div class="table-wrap">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Gas</th>
+                    <th>Type</th>
+                    <th>Value</th>
+                    <th>Unit</th>
+                    <th>Reported Uncertainty</th>
+                    <th>Provider</th>
+                    <th>Site</th>
+                    <th>Origin</th>
+                    <th>Measured At (UTC)</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+
+            <tbody id="ghgRows">
+                <tr>
+                    <td colspan="10">
+                        No GHG measurements loaded.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+    <h3>Comparison with Carbon Platform Results</h3>
+
+    <p id="ghgComparison" class="info">
+        No direct comparison is available.
+    </p>
+
+    <p class="info">
+        The GHG dataset has no verified district
+        mapping. Its reported values and uncertainty
+        are shown in their original units.
+
+        Synthetic records are demonstration data,
+        not independent environmental observations.
+    </p>
+
+</section>
+    <!-- DATA NOTES -->
+
+    <section class="card">
+        <h2>6. Data Quality & Scientific Notes</h2>
+
+        <div class="notice">
+            The five Day 17 synthetic trees are fictional
+            demonstration records. They must not be
+            treated as verified field observations.
+        </div>
+
+        <p class="info">
+            District CO₂ removal values remain unavailable
+            until suitable model results exist and are
+            correctly aggregated by reporting period.
+        </p>
+
+        <p class="info">
+            Registered-tree counts are not estimates of
+            total district tree populations.
+            Third-party GHG measurements are separate
+            observations and are not equivalent to
+            modelled carbon removals.
+        </p>
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+
+const API_URL = "/api/district-summary";
+
+const byId = id => document.getElementById(id);
+
+let districts = [];
+let totals = null;
+let connectionVersion = 0;
+
+
+// ==========================================
+// 2. STATUS
+// ==========================================
+
+function setMessage(text, error = false) {
+
+    const element = byId("message");
+
+    element.textContent = text;
+
+    element.className = error
+        ? "error"
+        : "success";
+}
+
+
+// ==========================================
+// 3. SAFE TEXT HELPER
+// ==========================================
+
+function addText(parent, text, tag = "p") {
+
+    const element = document.createElement(tag);
+
+    element.textContent = String(text);
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+
+// ==========================================
+// 4. RESET DATA
+// ==========================================
+
+function clearData() {
+
+    connectionVersion += 1;
+
+    districts = [];
+    totals = null;
+
+    for (const id of [
+        "districtCount",
+        "farmCount",
+        "plotCount",
+        "treeCount",
+        "demoCount",
+        "resultCount"
+    ]) {
+        byId(id).textContent = "—";
+    }
+
+    byId("chart").textContent =
+        "Connect to load district statistics.";
+
+    byId("districtDetails").textContent =
+        "No district selected.";
+
+    byId("districtRows").replaceChildren();
+
+    byId("provinceFilter").replaceChildren();
+
+    byId("provinceFilter").add(
+        new Option("All Provinces", "all")
+    );
+
+    byId("districtSelect").replaceChildren();
+
+    byId("districtSelect").add(
+        new Option("Connect first", "")
+    );
+}
+
+
+// ==========================================
+// 5. AUTHENTICATED REQUEST
+// ==========================================
+
+async function fetchDashboard() {
+
+    const token = byId("token").value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Enter a development token first."
+        );
+    }
+
+    const response = await fetch(API_URL, {
+
+        method: "GET",
+
+        headers: {
+            "Authorization": "Bearer " + token
+        },
+
+        cache: "no-store"
+    });
+
+    const data = await response.json().catch(
+        () => ({})
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            "HTTP " +
+            response.status +
+            ": " +
+            JSON.stringify(data.detail || data)
+        );
+    }
+
+    if (
+        !Array.isArray(data.districts) ||
+        !data.totals ||
+        data.status !== "ok"
+    ) {
+        throw new Error(
+            "Unexpected district API response."
+        );
+    }
+
+    return data;
+}
+
+
+// ==========================================
+// 6. LOAD DASHBOARD
+// ==========================================
+
+async function loadDashboard() {
+
+    const version = ++connectionVersion;
+
+    setMessage("Loading district statistics...");
+
+    try {
+
+        const data = await fetchDashboard();
+
+        if (version !== connectionVersion) {
+            return;
+        }
+
+        districts = data.districts;
+        totals = data.totals;
+
+        byId("districtCount").textContent =
+            data.district_count;
+
+        byId("farmCount").textContent =
+            totals.farms;
+
+        byId("plotCount").textContent =
+            totals.plots;
+
+        byId("treeCount").textContent =
+            totals.non_demo_registered_trees;
+
+        byId("demoCount").textContent =
+            totals.synthetic_demo_trees;
+
+        byId("resultCount").textContent =
+            totals.trees_with_completed_model_results;
+
+        populateFilters();
+
+        renderComparison();
+        renderTable();
+        renderDetails();
+
+        setMessage(
+            "Connected successfully. " +
+            data.district_count +
+            " districts loaded."
+        );
+
+    } catch (error) {
+
+        if (version !== connectionVersion) {
+            return;
+        }
+
+        clearData();
+
+        setMessage(error.message, true);
+    }
+}
+
+
+// ==========================================
+// 7. POPULATE FILTERS
+// ==========================================
+
+function populateFilters() {
+
+    const provinces = [
+        ...new Set(
+            districts.map(d => d.province).filter(Boolean)
+        )
+    ].sort();
+
+    const provinceSelect = byId("provinceFilter");
+
+    provinceSelect.replaceChildren();
+
+    provinceSelect.add(
+        new Option("All Provinces", "all")
+    );
+
+    for (const province of provinces) {
+
+        provinceSelect.add(
+            new Option(province, province)
+        );
+    }
+
+    const districtSelect = byId("districtSelect");
+
+    districtSelect.replaceChildren();
+
+    for (const district of districts) {
+
+        districtSelect.add(
+            new Option(
+                district.district_name,
+                String(district.district_id)
+            )
+        );
+    }
+
+    // Prefer a district with existing records
+    // for the initial detail view.
+
+    const initial = districts.find(
+        d => d.farm_count > 0 || d.plot_count > 0
+    ) || districts[0];
+
+    if (initial) {
+        districtSelect.value =
+            String(initial.district_id);
+    }
+}
+
+
+// ==========================================
+// 8. FILTER DISTRICTS
+// ==========================================
+
+function filteredDistricts() {
+
+    const province = byId("provinceFilter").value;
+
+    const search = byId("search")
+        .value.trim()
+        .toLowerCase();
+
+    return districts.filter(district => {
+
+        const matchesProvince =
+            province === "all" ||
+            district.province === province;
+
+        const matchesSearch =
+            district.district_name
+                .toLowerCase()
+                .includes(search);
+
+        return matchesProvince && matchesSearch;
+    });
+}
+
+
+// ==========================================
+// 9. COMPARISON BAR CHART
+// ==========================================
+
+function renderComparison() {
+
+    const container = byId("chart");
+
+    container.replaceChildren();
+
+    const metric = byId("metric").value;
+
+    const data = filteredDistricts()
+        .filter(d => Number(d[metric]) > 0)
+        .sort(
+            (a, b) =>
+                Number(b[metric]) - Number(a[metric])
+        )
+        .slice(0, 10);
+
+    if (data.length === 0) {
+
+        addText(
+            container,
+            "No nonzero records are available " +
+            "for the selected metric and filters.",
+            "p"
+        ).className = "empty";
+
+        return;
+    }
+
+    const maximum = Math.max(
+        ...data.map(d => Number(d[metric]))
+    );
+
+    for (const district of data) {
+
+        const count = Number(district[metric]);
+
+        const row = document.createElement("div");
+        row.className = "chart-row";
+
+        const label = addText(
+            row,
+            district.district_name,
+            "span"
+        );
+
+        label.title = district.district_name;
+
+        const background =
+            document.createElement("div");
+
+        background.className = "bar-background";
+
+        const bar = document.createElement("div");
+
+        bar.className = metric === "synthetic_demo_trees"
+            ? "bar demo"
+            : "bar";
+
+        bar.style.width =
+            (count / maximum * 100) + "%";
+
+        background.appendChild(bar);
+        row.appendChild(background);
+
+        addText(row, count, "strong");
+
+        container.appendChild(row);
+    }
+}
+
+
+// ==========================================
+// 10. COVERAGE FORMAT
+// ==========================================
+
+function coverageText(value) {
+
+    return value === null || value === undefined
+        ? "N/A"
+        : Number(value).toFixed(1) + "%";
+}
+
+
+// ==========================================
+// 11. DISTRICT DETAIL
+// ==========================================
+
+function renderDetails() {
+
+    const container = byId("districtDetails");
+
+    container.replaceChildren();
+
+    const selected = byId("districtSelect").value;
+
+    const district = districts.find(
+        d => String(d.district_id) === selected
+    );
+
+    if (!district) {
+
+        addText(
+            container,
+            "No district selected."
+        );
+
+        return;
+    }
+
+    addText(
+        container,
+        district.district_name +
+        " — " +
+        district.province,
+        "h3"
+    );
+
+    const grid = document.createElement("div");
+    grid.className = "detail-grid";
+
+    const details = [
+        ["Farms", district.farm_count],
+        ["Plots", district.plot_count],
+
+        [
+            "Non-Demo Trees",
+            district.non_demo_registered_trees
+        ],
+
+        [
+            "Synthetic Demo Trees",
+            district.synthetic_demo_trees
+        ],
+
+        [
+            "Coordinate Coverage",
+            coverageText(
+                district.coordinate_coverage_percent
+            )
+        ],
+
+        [
+            "Measurement Coverage",
+            coverageText(
+                district.measurement_coverage_percent
+            )
+        ],
+
+        [
+            "Model Result Availability",
+            coverageText(
+                district.model_result_availability_percent
+            )
+        ]
+    ];
+
+    for (const [name, value] of details) {
+
+        const card = document.createElement("div");
+
+        card.className = "detail-item";
+
+        addText(card, name, "span");
+        addText(card, value, "strong");
+
+        grid.appendChild(card);
+    }
+
+    container.appendChild(grid);
+
+    addText(
+        container,
+        "Registered Species Mix",
+        "h3"
+    );
+
+    if (district.species_mix.length === 0) {
+
+        addText(
+            container,
+            "No non-demo tree species records available."
+        ).className = "info";
+
+    } else {
+
+        for (const item of district.species_mix) {
+
+            addText(
+                container,
+                item.species_name +
+                ": " +
+                item.tree_count +
+                " registered tree(s)"
+            );
+        }
+    }
+
+    const notice = addText(
+        container,
+        "District CO₂ removal: Not available. " +
+        "No comparable aggregated model result " +
+        "has been produced for this dashboard."
+    );
+
+    notice.className = "notice";
+}
+
+
+// ==========================================
+// 12. DISTRICT TABLE
+// ==========================================
+
+function renderTable() {
+
+    const tbody = byId("districtRows");
+
+    tbody.replaceChildren();
+
+    const data = filteredDistricts();
+
+    if (data.length === 0) {
+
+        const row = tbody.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 9;
+        cell.textContent =
+            "No matching districts found.";
+
+        return;
+    }
+
+    for (const district of data) {
+
+        const row = tbody.insertRow();
+
+        const values = [
+            district.district_name,
+            district.province,
+            district.farm_count,
+            district.plot_count,
+            district.non_demo_registered_trees,
+            district.synthetic_demo_trees,
+
+            coverageText(
+                district.measurement_coverage_percent
+            ),
+
+            "Not available"
+        ];
+
+        for (const value of values) {
+
+            const cell = row.insertCell();
+
+            cell.textContent = String(value);
+        }
+
+        const actionCell = row.insertCell();
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "small-btn";
+        button.textContent = "View";
+
+        button.addEventListener("click", () => {
+
+            byId("districtSelect").value =
+                String(district.district_id);
+
+            renderDetails();
+
+            byId("districtSelect").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+
+        actionCell.appendChild(button);
+    }
+}
+
+
+// ==========================================
+// 13. EVENTS
+// ==========================================
+
+byId("loadBtn").addEventListener(
+    "click",
+    loadDashboard
+);
+
+byId("clearBtn").addEventListener(
+    "click",
+    () => {
+
+        byId("token").value = "";
+
+        clearData();
+
+        setMessage("Development token cleared.");
+    }
+);
+
+byId("token").addEventListener(
+    "input",
+    () => {
+        clearData();
+        setMessage(
+            "Token changed. Connect to reload data."
+        );
+    }
+);
+
+byId("provinceFilter").addEventListener(
+    "change",
+    () => {
+        renderComparison();
+        renderTable();
+    }
+);
+
+byId("search").addEventListener(
+    "input",
+    () => {
+        renderComparison();
+        renderTable();
+    }
+);
+
+byId("metric").addEventListener(
+    "change",
+    renderComparison
+);
+
+byId("districtSelect").addEventListener(
+    "change",
+    renderDetails
+);
+// ==========================================
+// DAY 18 - GHG DASHBOARD INTEGRATION
+// ==========================================
+
+const GHG_API = "/api/ghg-observations";
+
+let ghgRequestVersion = 0;
+
+
+// ==========================================
+// 1. RESET GHG DISPLAY
+// ==========================================
+
+function clearGHGDisplay() {
+
+    ghgRequestVersion += 1;
+
+    byId("ghgTotal").textContent = "—";
+    byId("ghgSynthetic").textContent = "—";
+    byId("ghgThirdParty").textContent = "—";
+
+    const table = byId("ghgRows");
+
+    table.replaceChildren();
+
+    const row = table.insertRow();
+
+    const cell = row.insertCell();
+
+    cell.colSpan = 10;
+
+    cell.textContent =
+        "No GHG measurements loaded.";
+
+    byId("ghgComparison").textContent =
+        "No direct comparison is available.";
+
+    byId("ghgMessage").textContent =
+        "Load GHG measurements to begin.";
+}
+
+
+// ==========================================
+// 2. DISPLAY GHG TABLE
+// ==========================================
+
+function renderGHGTable(observations) {
+
+    const table = byId("ghgRows");
+
+    table.replaceChildren();
+
+    if (observations.length === 0) {
+
+        const row = table.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 10;
+
+        cell.textContent =
+            "No matching GHG measurements found.";
+
+        return;
+    }
+
+    for (const item of observations) {
+
+        const row = table.insertRow();
+
+        const values = [
+
+            item.gas,
+
+            item.measurement_type,
+
+            item.value,
+
+            item.unit,
+
+            item.uncertainty,
+
+            item.provider_id,
+
+            item.site_id,
+
+            item.data_origin,
+
+            item.measured_at,
+
+            item.method
+
+        ];
+
+        for (const value of values) {
+
+            const cell = row.insertCell();
+
+            cell.textContent =
+                value === null ||
+                value === undefined
+                    ? "Unavailable"
+                    : String(value);
+        }
+    }
+}
+
+
+// ==========================================
+// 3. FETCH GHG DATA
+// ==========================================
+
+async function loadGHGObservations() {
+
+    const version = ++ghgRequestVersion;
+
+    const token = byId("token").value.trim();
+
+    if (!token) {
+
+        byId("ghgMessage").textContent =
+            "Enter a development token first.";
+
+        return;
+    }
+
+    const parameters = new URLSearchParams({
+        limit: "200",
+        offset: "0"
+    });
+
+    const filters = {
+        gas: byId("ghgGas").value,
+        measurement_type: byId("ghgType").value,
+        data_origin: byId("ghgOrigin").value
+    };
+
+    for (const [key, value] of Object.entries(filters)) {
+
+        if (value) {
+            parameters.set(key, value);
+        }
+    }
+
+    const message = byId("ghgMessage");
+
+    message.textContent =
+        "Loading GHG measurements...";
+
+    byId("loadGhgBtn").disabled = true;
+
+    try {
+
+        const response = await fetch(
+            GHG_API + "?" + parameters.toString(),
+            {
+                method: "GET",
+
+                headers: {
+                    Authorization: "Bearer " + token
+                },
+
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " +
+                response.status +
+                ": " +
+                JSON.stringify(data.detail || data)
+            );
+        }
+
+        if (
+            data.status !== "ok" ||
+            !data.summary ||
+            !Array.isArray(data.observations)
+        ) {
+
+            throw new Error(
+                "Unexpected GHG API response."
+            );
+        }
+
+        if (version !== ghgRequestVersion) {
+            return;
+        }
+
+        // ----------------------------------
+        // Update summary cards
+        // ----------------------------------
+
+        const summary = data.summary;
+
+        byId("ghgTotal").textContent =
+            summary.total_matching_measurements;
+
+        byId("ghgSynthetic").textContent =
+            summary.synthetic_measurements;
+
+        byId("ghgThirdParty").textContent =
+            summary.third_party_labelled_measurements;
+
+        // ----------------------------------
+        // Render observations
+        // ----------------------------------
+
+        renderGHGTable(data.observations);
+
+        // ----------------------------------
+        // Preserve scientific distinction
+        // ----------------------------------
+
+        byId("ghgComparison").textContent =
+            data.comparison.message;
+
+        let status =
+            "Connected successfully. " +
+            data.observations.length +
+            " GHG measurement(s) displayed.";
+
+        if (data.pagination.has_more) {
+
+            status +=
+                " Additional matching observations " +
+                "exist beyond this page.";
+        }
+
+        message.textContent = status;
+
+    } catch (error) {
+
+        if (version !== ghgRequestVersion) {
+            return;
+        }
+
+        clearGHGDisplay();
+
+        message.textContent =
+            "ERROR: " + error.message;
+
+        message.className = "error";
+
+    } finally {
+
+        if (version === ghgRequestVersion) {
+            byId("loadGhgBtn").disabled = false;
+        }
+    }
+}
+
+
+// ==========================================
+// 4. EVENT LISTENERS
+// ==========================================
+
+byId("loadGhgBtn").addEventListener(
+    "click",
+    loadGHGObservations
+);
+
+// Clear previous GHG observations whenever
+// the development token is changed.
+
+byId("token").addEventListener(
+    "input",
+    clearGHGDisplay
+);
+
+byId("clearBtn").addEventListener(
+    "click",
+    clearGHGDisplay
+);
+</script>
+</body>
+</html>

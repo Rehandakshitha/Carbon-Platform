@@ -1,0 +1,12 @@
+
+{
+  "schema_version": "1.0",
+  "message_id": "bf7b8720-b1cf-4630-b1d3-8c607a0f6789",
+  "device_id": "SENSOR_001",
+  "timestamp_utc": "2026-11-17T06:30:00Z",
+  "measurements": {
+    "temperature_c": 28.5,
+    "humidity_pct": 75.0,
+    "soil_moisture_pct": 42.0
+  }
+}

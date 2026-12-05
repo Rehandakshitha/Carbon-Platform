@@ -1,0 +1,4 @@
+﻿plot_id,species_id,tree_tag,planted_on,approximate_age_years
+23,24,TREE-001,2021-03-01,5
+23,,TREE-002,,6
+23,24,TREE-001,,5

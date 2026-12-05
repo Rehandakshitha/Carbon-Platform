@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Carbon Platform | Add Data</title>
+
+    <style>
+        :root {
+            --green: #176b52;
+            --dark: #17352b;
+            --background: #f3f7f4;
+            --border: #dce7df;
+            --muted: #687a70;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--dark);
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 5%;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .subtitle {
+            margin-top: 5px;
+            color: var(--muted);
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .notice {
+            background: #fff6dc;
+            border: 1px solid #e9d29a;
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 26px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 14px #17352b0a;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0 0 8px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin: 0 0 10px;
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 17px 0 7px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd9d0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: 2px solid #81b4a0;
+            border-color: var(--green);
+        }
+
+        button {
+            margin-top: 22px;
+            width: 100%;
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #10513e;
+        }
+
+        .results {
+            margin-top: 25px;
+        }
+
+        pre {
+            background: #102b22;
+            color: #d8f1e4;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 95px;
+        }
+
+        .small {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footer {
+            margin: 35px 0;
+            color: var(--muted);
+            text-align: center;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">{{ app_name }}</div>
+    <div class="subtitle">
+        {{ module_name }} — Day 16 Prototype
+    </div>
+</header>
+
+<main>
+
+    <h1>Add Data</h1>
+
+    <p>
+        Enter tree information or record new
+        tree measurements.
+    </p>
+
+    <div class="notice">
+        <strong>Local preview mode</strong>
+        — These forms validate and preview data
+        but do not save anything to PostgreSQL.
+        Use existing database IDs when testing.
+        ID existence and species-specific
+        measurement ranges are not checked yet.
+    </div>
+
+    <div class="grid">
+
+        <!-- TREE REGISTRATION -->
+
+        <section class="card">
+
+            <h2>Register Tree</h2>
+
+            <p>
+                Create a preview of a tree record
+                linked to an existing plot and species.
+            </p>
+
+            <form id="tree-form">
+
+                <label for="plot-id">
+                    Plot ID *
+                </label>
+
+                <input
+                    id="plot-id"
+                    type="number"
+                    name="plot_id"
+                    min="1"
+                    step="1"
+                    required
+                >
+
+                <label for="species-id">
+                    Species ID *
+                </label>
+
+                <input
+                    id="species-id"
+                    type="number"
+                    name="species_id"
+                    min="1"
+                    step="1"
+                    required
+                >
+
+                <label for="tree-tag">
+                    Tree Tag
+                </label>
+
+                <input
+                    id="tree-tag"
+                    type="text"
+                    name="tree_tag"
+                    maxlength="100"
+                    placeholder="e.g. TREE-001"
+                >
+
+                <label for="planted-on">
+                    Planting Date
+                </label>
+
+                <input
+                    id="planted-on"
+                    type="date"
+                    name="planted_on"
+                >
+
+                <label for="tree-age">
+                    Approximate Age (years)
+                </label>
+
+                <input
+                    id="tree-age"
+                    type="number"
+                    name="approximate_age_years"
+                    min="0"
+                    step="any"
+                >
+
+                <button type="submit">
+                    Validate Tree Preview
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- TREE MEASUREMENT -->
+
+        <section class="card">
+
+            <h2>Add Tree Measurement</h2>
+
+            <p>
+                Preview a new diameter or height
+                measurement for an existing tree.
+            </p>
+
+            <form id="measurement-form">
+
+                <label for="tree-id">
+                    Tree ID *
+                </label>
+
+                <input
+                    id="tree-id"
+                    type="number"
+                    name="tree_id"
+                    min="1"
+                    step="1"
+                    required
+                >
+
+                <label for="measured-at">
+                    Measurement Date and Time *
+                </label>
+
+                <input
+                    id="measured-at"
+                    type="datetime-local"
+                    name="measured_at"
+                    required
+                >
+
+                <label for="dbh">
+                    Diameter at Breast Height (cm)
+                </label>
+
+                <input
+                    id="dbh"
+                    type="number"
+                    name="dbh_cm"
+                    min="0.000001"
+                    step="any"
+                >
+
+                <label for="height">
+                    Tree Height (m)
+                </label>
+
+                <input
+                    id="height"
+                    type="number"
+                    name="height_m"
+                    min="0.000001"
+                    step="any"
+                >
+
+                <label for="collector">
+                    Collected By
+                </label>
+
+                <input
+                    id="collector"
+                    type="text"
+                    name="collected_by"
+                    maxlength="200"
+                    placeholder="Field officer name"
+                >
+
+                <label for="notes">
+                    Notes
+                </label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    placeholder="Optional observations"
+                ></textarea>
+
+                <button type="submit">
+                    Validate Measurement Preview
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <!-- VALIDATION RESPONSE -->
+
+    <section class="card results">
+
+        <h2>Validation Result</h2>
+
+        <p>
+            Submit either form to see the data
+            returned by our FastAPI backend.
+        </p>
+
+        <pre id="preview-output"
+             aria-live="polite">No data submitted yet.</pre>
+
+        <div class="small">
+            Preview only. No database changes
+            or approval decisions are made.
+        </div>
+
+    </section>
+
+    <div class="footer">
+        Carbon Platform — Day 16 Development
+    </div>
+
+</main>
+
+<script>
+
+    const output = document.getElementById(
+        "preview-output"
+    );
+
+    async function sendPreview(formId, endpoint) {
+
+        const form = document.getElementById(
+            formId
+        );
+
+        form.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const formData = new FormData(form);
+
+                const payload = {};
+
+                for (const [key, value] of formData) {
+
+                    if (value.trim() !== "") {
+                        payload[key] = value;
+                    }
+                }
+
+                const numberFields = [
+                    "plot_id",
+                    "species_id",
+                    "tree_id",
+                    "approximate_age_years",
+                    "dbh_cm",
+                    "height_m"
+                ];
+
+                for (const field of numberFields) {
+
+                    if (field in payload) {
+                        payload[field] = Number(
+                            payload[field]
+                        );
+                    }
+                }
+
+                if ("measured_at" in payload) {
+
+                    const timestamp = new Date(
+                        payload.measured_at
+                    );
+
+                    if (Number.isNaN(timestamp.getTime())) {
+                        output.textContent =
+                            "Invalid measurement date";
+                        return;
+                    }
+
+                    payload.measured_at =
+                        timestamp.toISOString();
+                }
+
+                output.textContent = "Validating...";
+
+                try {
+
+                    const response = await fetch(
+                        endpoint,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+
+                        output.textContent = JSON.stringify(
+                            {
+                                status: "VALIDATION_FAILED",
+                                details: result.detail
+                            },
+                            null,
+                            2
+                        );
+
+                        return;
+                    }
+
+                    output.textContent = JSON.stringify(
+                        result,
+                        null,
+                        2
+                    );
+
+                } catch (error) {
+
+                    output.textContent =
+                        "Request failed: " + error.message;
+                }
+
+            }
+        );
+    }
+
+    sendPreview(
+        "tree-form",
+        "/api/preview/tree"
+    );
+
+    sendPreview(
+        "measurement-form",
+        "/api/preview/measurement"
+    );
+
+</script>
+
+</body>
+</html>

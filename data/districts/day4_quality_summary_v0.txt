@@ -1,0 +1,34 @@
+CARBON PLATFORM - DAY 4 DATA QUALITY REVIEW
+===========================================
+
+District records: 25
+Dataset columns: 74
+Historical monthly summaries: 300
+Historical yearly records: 750
+
+Districts below 95% GIS coverage: 3
+Districts below 99% GIS coverage: 10
+Districts with QA review flags: 21
+
+GENERIC MASTER FIELDS STILL NEEDING REVIEW:
+annual_rainfall_mm: 25 blank records
+monthly_rainfall: 25 blank records
+mean_temperature_c: 25 blank records
+elevation_m: 25 blank records
+solar_radiation: 25 blank records
+soil_classes: 25 blank records
+dominant_tree_crops: 25 blank records
+
+IMPORTANT LIMITATIONS:
+- GIS zone coverage is not complete everywhere.
+- NASA climate values are single-point estimates.
+- 2024 rainfall is a single-year CHIRPS estimate.
+- 1991-2020 NASA precipitation is a different
+  source and spatial method from 2024 CHIRPS.
+- Elevation is based on nine samples per district.
+- Soil descriptions come from agroecological zones.
+- Crop areas are historical 2014 census figures.
+- Current dominant tree crops are not verified.
+- Missing values must not be guessed.
+
+STATUS: PROVISIONAL DATASET FOR MENTOR REVIEW

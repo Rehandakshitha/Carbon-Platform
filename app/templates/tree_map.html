@@ -1,0 +1,914 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Carbon Platform | Tree Location Map</title>
+
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6f4;
+    font-family: Arial, sans-serif;
+    color: #183c2a;
+}
+
+header {
+    background: #174a34;
+    color: white;
+    padding: 24px 32px;
+}
+
+header h1 {
+    margin: 0 0 7px;
+}
+
+header p {
+    margin: 0;
+    color: #d5e8dc;
+}
+
+main {
+    max-width: 1350px;
+    margin: 24px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #dce7df;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin: 0 0 15px;
+    font-size: 19px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select {
+    padding: 11px;
+    border: 1px solid #bdccc1;
+    border-radius: 7px;
+    font: inherit;
+    width: 100%;
+}
+
+button {
+    background: #23734e;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #185639;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #607468;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: end;
+}
+
+.controls .field {
+    flex: 1;
+    min-width: 220px;
+}
+
+.info {
+    color: #60756a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    background: white;
+    border: 1px solid #dce7df;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 29px;
+    margin-top: 9px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 18px;
+}
+
+#map {
+    height: 520px;
+    width: 100%;
+    border-radius: 9px;
+    background: #e5ebe7;
+    z-index: 0;
+}
+
+#treeList {
+    max-height: 475px;
+    overflow-y: auto;
+}
+
+.tree-item {
+    border-bottom: 1px solid #e3ebe5;
+    padding: 13px 4px;
+}
+
+.tree-item strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.tree-item p {
+    font-size: 13px;
+    color: #60756a;
+    line-height: 1.5;
+}
+
+.tree-item button {
+    font-size: 12px;
+    padding: 8px 12px;
+}
+
+.demo {
+    display: inline-block;
+    color: #87581d;
+    background: #fff1d8;
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 4px 7px;
+    margin-top: 5px;
+}
+
+#message {
+    font-size: 14px;
+}
+
+#message.error {
+    color: #b12c2c;
+}
+
+#message.success {
+    color: #177344;
+}
+
+#details {
+    background: #172b21;
+    color: #e5f4e9;
+    border-radius: 8px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    min-height: 80px;
+}
+
+.legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-right: 5px;
+    background: #cc903c;
+}
+
+.dot.other {
+    background: #23734e;
+}
+
+@media (max-width: 850px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    #map {
+        height: 430px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Carbon Platform</h1>
+    <p>Day 17 — Interactive Tree Location Map</p>
+</header>
+
+<main>
+
+    <!-- AUTHENTICATION -->
+
+    <section class="card">
+        <h2>1. Map Authentication</h2>
+
+        <div class="controls">
+            <div class="field">
+                <label for="token">
+                    Development Access Token
+                </label>
+
+                <input
+                    type="password"
+                    id="token"
+                    placeholder="Field Officer, Admin or Auditor token"
+                    autocomplete="off"
+                >
+            </div>
+
+            <button onclick="loadTreeMap()">
+                Connect and Load Map
+            </button>
+
+            <button
+                class="secondary"
+                onclick="clearAuthentication()"
+            >
+                Clear Token
+            </button>
+        </div>
+
+        <p class="info">
+            Temporary development authentication.
+            Coordinates are retrieved from the
+            authenticated PostgreSQL API.
+            Tokens are not stored in browser storage.
+        </p>
+
+        <p id="message" role="status">
+            Enter a token and connect.
+        </p>
+    </section>
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+        <div class="stat">
+            Total Locations
+            <strong id="totalLocations">—</strong>
+        </div>
+
+        <div class="stat">
+            Visible Map Markers
+            <strong id="visibleLocations">—</strong>
+        </div>
+
+        <div class="stat">
+            Synthetic Demonstration Trees
+            <strong id="syntheticLocations">—</strong>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+
+    <section class="card">
+        <h2>2. Map Filters</h2>
+
+        <div class="controls">
+            <div class="field">
+                <label for="filter">
+                    Show Tree Locations
+                </label>
+
+                <select id="filter" onchange="renderMap()">
+                    <option value="all">All registered trees</option>
+                    <option value="synthetic">Synthetic demo trees only</option>
+                    <option value="other">Other registered trees</option>
+                </select>
+            </div>
+
+            <button onclick="fitAllMarkers()">
+                Fit Map to Trees
+            </button>
+        </div>
+
+        <p class="info">
+            Tree coordinates come from PostGIS.
+            Demonstration locations are fictional.
+            Other records are not automatically verified.
+        </p>
+    </section>
+
+    <!-- MAP AND TREE LIST -->
+
+    <div class="layout">
+
+        <section class="card">
+            <h2>3. Tree Location Map</h2>
+
+            <div id="map"></div>
+
+            <div class="legend">
+                <span>
+                    <span class="dot"></span>
+                    Synthetic demo tree
+                </span>
+
+                <span>
+                    <span class="dot other"></span>
+                    Other registry tree
+                </span>
+            </div>
+
+            <p class="info">
+                Click a marker to view its details.
+                Use the mouse wheel or map buttons
+                to zoom in and out.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>4. Registered Tree Locations</h2>
+
+            <div id="treeList">
+                No locations loaded.
+            </div>
+        </section>
+
+    </div>
+
+    <!-- DETAILS -->
+
+    <section class="card">
+        <h2>5. Selected Tree Details</h2>
+
+        <pre id="details">No tree selected.</pre>
+    </section>
+
+    <section class="card">
+        <h2>Development Notes</h2>
+
+        <p class="info">
+            This map is a read-only local prototype.
+            It does not insert or update tree locations.
+            Day 17 synthetic markers are not surveyed
+            tree positions and must not be used for
+            environmental reporting or CO₂ calculations.
+        </p>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+// ==========================================
+// 1. GLOBAL STATE
+// ==========================================
+
+const API_URL = "/api/tree-map";
+
+let map = null;
+let markerLayer = null;
+
+let allPoints = [];
+let activePoints = [];
+
+const markersById = new Map();
+
+const tokenInput = document.getElementById("token");
+const message = document.getElementById("message");
+
+
+// ==========================================
+// 2. INITIALIZE LEAFLET
+// ==========================================
+
+function initializeMap() {
+
+    if (typeof L === "undefined") {
+        setMessage(
+            "Leaflet failed to load. Check your internet connection.",
+            true
+        );
+        return false;
+    }
+
+    map = L.map("map", {
+        zoomControl: true,
+        maxZoom: 21
+    }).setView(
+        [7.8731, 80.7718],
+        8
+    );
+
+    L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">' +
+                'OpenStreetMap contributors</a>',
+            maxNativeZoom: 19,
+            maxZoom: 21
+        }
+    ).addTo(map);
+
+    markerLayer = L.featureGroup().addTo(map);
+
+    return true;
+}
+
+
+// ==========================================
+// 3. STATUS MESSAGES
+// ==========================================
+
+function setMessage(text, isError = false) {
+    message.textContent = text;
+    message.className = isError ? "error" : "success";
+}
+
+
+// ==========================================
+// 4. AUTHENTICATION
+// ==========================================
+
+function clearAuthentication() {
+
+    tokenInput.value = "";
+
+    allPoints = [];
+    activePoints = [];
+
+    markersById.clear();
+
+    if (markerLayer) {
+        markerLayer.clearLayers();
+    }
+
+    document.getElementById("treeList").textContent =
+        "Authentication cleared.";
+
+    document.getElementById("details").textContent =
+        "No tree selected.";
+
+    document.getElementById("totalLocations").textContent = "—";
+    document.getElementById("visibleLocations").textContent = "—";
+    document.getElementById("syntheticLocations").textContent = "—";
+
+    setMessage("Token cleared.");
+}
+
+
+// ==========================================
+// 5. SECURE API REQUEST
+// ==========================================
+
+async function fetchTreeLocations() {
+
+    const token = tokenInput.value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Enter a development token first."
+        );
+    }
+
+    const response = await fetch(
+        API_URL + "?limit=1000",
+        {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
+            cache: "no-store"
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " +
+            response.status +
+            ": " +
+            JSON.stringify(result)
+        );
+    }
+
+    return result;
+}
+
+
+// ==========================================
+// 6. LOAD LOCATIONS
+// ==========================================
+
+async function loadTreeMap() {
+
+    if (!map) {
+        setMessage(
+            "Map library is not available.",
+            true
+        );
+        return;
+    }
+
+    setMessage("Loading tree locations...");
+
+    try {
+
+        const result = await fetchTreeLocations();
+
+        allPoints = result.points.filter(
+            point =>
+                Number.isFinite(point.latitude) &&
+                Number.isFinite(point.longitude) &&
+                point.latitude >= -90 &&
+                point.latitude <= 90 &&
+                point.longitude >= -180 &&
+                point.longitude <= 180
+        );
+
+        document.getElementById("totalLocations").textContent =
+            result.total_locations;
+
+        document.getElementById("syntheticLocations").textContent =
+            allPoints.filter(
+                point => point.is_synthetic_demo
+            ).length;
+
+        renderMap();
+
+        let statusText =
+            "Connected successfully. " +
+            result.returned_locations +
+            " tree location(s) loaded.";
+
+        if (result.truncated) {
+            statusText +=
+                " More locations exist than the API returned.";
+        }
+
+        setMessage(statusText);
+
+    } catch (error) {
+
+        allPoints = [];
+        renderMap();
+
+        setMessage(
+            error.message,
+            true
+        );
+    }
+}
+
+
+// ==========================================
+// 7. FILTER POINTS
+// ==========================================
+
+function getFilteredPoints() {
+
+    const filter =
+        document.getElementById("filter").value;
+
+    if (filter === "synthetic") {
+
+        return allPoints.filter(
+            point => point.is_synthetic_demo
+        );
+    }
+
+    if (filter === "other") {
+
+        return allPoints.filter(
+            point => !point.is_synthetic_demo
+        );
+    }
+
+    return [...allPoints];
+}
+
+
+// ==========================================
+// 8. CREATE POPUP SAFELY
+// ==========================================
+
+function createPopup(point) {
+
+    const container = document.createElement("div");
+
+    const title = document.createElement("strong");
+    title.textContent =
+        point.tree_tag || "Tree " + point.tree_id;
+
+    const description = document.createElement("p");
+
+    description.textContent =
+        "Species: " + (point.species_name || "Unknown") +
+        " | Plot: " + (point.plot_code || "Unknown");
+
+    const status = document.createElement("p");
+
+    status.textContent =
+        point.is_synthetic_demo
+            ? "SYNTHETIC TEST LOCATION"
+            : "Registry location - verification not confirmed";
+
+    const button = document.createElement("button");
+
+    button.textContent = "View Details";
+
+    button.addEventListener("click", function () {
+        selectTree(point.tree_id);
+    });
+
+    container.appendChild(title);
+    container.appendChild(description);
+    container.appendChild(status);
+    container.appendChild(button);
+
+    return container;
+}
+
+
+// ==========================================
+// 9. RENDER MAP MARKERS
+// ==========================================
+
+function renderMap() {
+
+    if (!map || !markerLayer) {
+        return;
+    }
+
+    markerLayer.clearLayers();
+    markersById.clear();
+
+    activePoints = getFilteredPoints();
+
+    for (const point of activePoints) {
+
+        const markerColor = point.is_synthetic_demo
+            ? "#cc903c"
+            : "#23734e";
+
+        const marker = L.circleMarker(
+            [point.latitude, point.longitude],
+            {
+                radius: 7,
+                color: "#ffffff",
+                weight: 2,
+                fillColor: markerColor,
+                fillOpacity: 0.95
+            }
+        );
+
+        marker.bindPopup(
+            createPopup(point)
+        );
+
+        marker.on("click", function () {
+            showTreeDetails(point);
+        });
+
+        markerLayer.addLayer(marker);
+
+        markersById.set(
+            point.tree_id,
+            marker
+        );
+    }
+
+    document.getElementById("visibleLocations").textContent =
+        activePoints.length;
+
+    renderTreeList();
+    fitAllMarkers();
+}
+
+
+// ==========================================
+// 10. FIT MAP TO POINTS
+// ==========================================
+
+function fitAllMarkers() {
+
+    if (!map || activePoints.length === 0) {
+        return;
+    }
+
+    if (activePoints.length === 1) {
+
+        map.setView(
+            [
+                activePoints[0].latitude,
+                activePoints[0].longitude
+            ],
+            19
+        );
+
+        return;
+    }
+
+    const bounds = L.latLngBounds(
+        activePoints.map(
+            point => [
+                point.latitude,
+                point.longitude
+            ]
+        )
+    );
+
+    map.fitBounds(
+        bounds.pad(0.35),
+        {
+            maxZoom: 19
+        }
+    );
+}
+
+
+// ==========================================
+// 11. SHOW TREE INFORMATION
+// ==========================================
+
+function showTreeDetails(point) {
+
+    const details = {
+        tree_id: point.tree_id,
+        tree_tag: point.tree_tag,
+        species: point.species_name,
+        plot: point.plot_code,
+        status: point.tree_status,
+        latitude: point.latitude,
+        longitude: point.longitude,
+        is_synthetic_demo: point.is_synthetic_demo,
+        coordinate_system: "EPSG:4326",
+        location_verified: false
+    };
+
+    document.getElementById("details").textContent =
+        JSON.stringify(
+            details,
+            null,
+            2
+        );
+}
+
+
+// ==========================================
+// 12. FOCUS ON A SELECTED TREE
+// ==========================================
+
+function selectTree(treeId) {
+
+    const point = activePoints.find(
+        item => item.tree_id === treeId
+    );
+
+    if (!point) {
+        return;
+    }
+
+    showTreeDetails(point);
+
+    map.flyTo(
+        [point.latitude, point.longitude],
+        21,
+        {
+            duration: 0.8
+        }
+    );
+
+    const marker = markersById.get(treeId);
+
+    if (marker) {
+        marker.openPopup();
+    }
+}
+
+
+// ==========================================
+// 13. RENDER TREE LIST
+// ==========================================
+
+function renderTreeList() {
+
+    const container =
+        document.getElementById("treeList");
+
+    container.replaceChildren();
+
+    if (activePoints.length === 0) {
+
+        container.textContent =
+            "No tree locations available for this filter.";
+
+        return;
+    }
+
+    for (const point of activePoints) {
+
+        const item = document.createElement("div");
+        item.className = "tree-item";
+
+        const title = document.createElement("strong");
+
+        title.textContent =
+            point.tree_tag || "Tree " + point.tree_id;
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            "Species: " + (point.species_name || "Unknown") +
+            "\nPlot: " + (point.plot_code || "Unknown");
+
+        item.appendChild(title);
+        item.appendChild(description);
+
+        if (point.is_synthetic_demo) {
+
+            const badge = document.createElement("span");
+
+            badge.className = "demo";
+            badge.textContent = "SYNTHETIC DEMO";
+
+            item.appendChild(badge);
+        }
+
+        const buttonContainer = document.createElement("p");
+        const button = document.createElement("button");
+
+        button.textContent = "Focus on Map";
+
+        button.addEventListener("click", function () {
+            selectTree(point.tree_id);
+        });
+
+        buttonContainer.appendChild(button);
+        item.appendChild(buttonContainer);
+
+        container.appendChild(item);
+    }
+}
+
+
+// ==========================================
+// 14. START MAP
+// ==========================================
+
+initializeMap();
+
+</script>
+
+</body>
+</html>

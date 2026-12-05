@@ -1,0 +1,16 @@
+
+{
+  "measurement_id": "f46baf21-48ab-4bc9-aac1-c91540f9a651",
+  "provider_id": "MOCK_GHG_PROVIDER",
+  "data_origin": "synthetic",
+  "site_id": "MOCK_SITE_001",
+  "timestamp_utc": "2026-11-18T08:30:00Z",
+  "gas": "CO2",
+  "measurement_type": "concentration",
+  "value": 420.5,
+  "unit": "ppm",
+  "method": "synthetic_test_instrument",
+  "uncertainty": 2.5,
+  "instrument_id": "MOCK_ANALYZER_001",
+  "version": "1.0"
+}

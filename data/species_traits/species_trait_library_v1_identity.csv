@@ -1,0 +1,11 @@
+common_name,scientific_name,equation_class,wood_density_g_cm3,carbon_fraction,root_shoot_ratio,growth_curve_A,growth_curve_k,growth_curve_p,stomatal_density,stomatal_pore_area,source_name,source_url,source_year,confidence_level,review_status,notes
+Coconut,Cocos nucifera,,,,,,,,,,Open University of Sri Lanka,https://ou.ac.lk/cessd/ousl-sustainability/native-plants-conservation/,,,SCIENTIFIC_NAME_SOURCED,
+Rubber,Hevea brasiliensis,,,,,,,,,,National Building Research Organisation,https://www.nbro.gov.lk/images/special_projects/Nature_based/Plant-manual-FINAL---Attachment-ii.pdf,,,SCIENTIFIC_NAME_SOURCED,
+Teak,Tectona grandis,,,,,,,,,,Sri Lanka woody perennial plant checklist,https://e-thaksalawa.moe.gov.lk/content/library_repository/pdf/nsf/divi-632/checklist_of_woody_perennial_plants_632_na_15.pdf,,,SCIENTIFIC_NAME_SOURCED,
+Mahogany,,,,,,,,,,,,,,,MENTOR_CONFIRMATION_REQUIRED,Confirm exact mahogany species before assigning biomass or wood density traits.
+Jackfruit,Artocarpus heterophyllus,,,,,,,,,,Open University of Sri Lanka,https://ou.ac.lk/cessd/ousl-sustainability/native-plants-conservation/,,,SCIENTIFIC_NAME_SOURCED,
+Mango,Mangifera indica,,,,,,,,,,Open University of Sri Lanka,https://ou.ac.lk/cessd/ousl-sustainability/native-plants-conservation/,,,SCIENTIFIC_NAME_SOURCED,
+Cinnamon,Cinnamomum verum,,,,,,,,,,Department of Agriculture Sri Lanka,https://doa.gov.lk/crop-wild-relatives-project/,,,SCIENTIFIC_NAME_SOURCED,
+Gliricidia,Gliricidia sepium,,,,,,,,,,Rajarata University Tree Inventory,https://arboretum.rjt.ac.lk/tree-list/,,,SCIENTIFIC_NAME_SOURCED,
+Tea shade trees,,,,,,,,,,,,,,,MENTOR_CONFIRMATION_REQUIRED,Category includes multiple species. Confirm individual shade tree species.
+Arecanut,Areca catechu,,,,,,,,,,Open University of Sri Lanka,https://ou.ac.lk/cessd/ousl-sustainability/native-plants-conservation/,,,SCIENTIFIC_NAME_SOURCED,

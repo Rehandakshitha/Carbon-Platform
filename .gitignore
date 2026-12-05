@@ -1,0 +1,31 @@
+# Environment configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+env/
+
+# Local databases, exports, and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+/backups/
+/handover/*.zip
+
+# Regenerable or downloaded data
+/data/api_cache/
+/data/raw/
+/data/processed/
+/data/plots/
+/data/districts/*.png
+
+# Logs and temporary files
+*.log
+*.tmp

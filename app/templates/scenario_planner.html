@@ -1,0 +1,1197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Carbon Platform | Scenario Planner</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f4;
+    color: #193a2b;
+}
+
+header {
+    background: #174a34;
+    color: white;
+    padding: 26px 32px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0 0 12px;
+    color: #d5e8dc;
+}
+
+header a {
+    color: white;
+    margin-right: 18px;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #dce7df;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: 19px;
+}
+
+h3 {
+    margin: 0 0 14px;
+    font-size: 17px;
+}
+
+.info {
+    color: #60766a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: end;
+}
+
+.field {
+    flex: 1;
+    min-width: 190px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #bfcec4;
+    border-radius: 7px;
+    font: inherit;
+}
+
+button {
+    background: #23734e;
+    color: white;
+    border: 0;
+    padding: 11px 17px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #185639;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #61766a;
+}
+
+#message.error {
+    color: #b12f2f;
+}
+
+#message.success {
+    color: #177344;
+}
+
+.notice {
+    background: #fff2d9;
+    border-left: 4px solid #c9903a;
+    border-radius: 7px;
+    padding: 15px;
+    margin: 15px 0;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.stat {
+    background: #edf4ef;
+    padding: 17px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+.stat strong {
+    display: block;
+    font-size: 22px;
+    margin-top: 9px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) 160px;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.bar-background {
+    background: #edf3ee;
+    height: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    background: #32885b;
+    border-radius: 6px;
+}
+
+.bar.negative {
+    background: #c9903a;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #dce7df;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #edf4ef;
+    white-space: nowrap;
+}
+
+.empty {
+    color: #718277;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+@media (max-width: 750px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-row {
+        grid-template-columns: 65px minmax(0, 1fr);
+    }
+
+    .chart-row .chart-value {
+        grid-column: 2;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Carbon Platform</h1>
+    <p>Day 18 — Hypothetical Tree Planting Scenario Planner</p>
+
+    <nav>
+        <a href="/district-dashboard">District Dashboard</a>
+        <a href="/trees">Tree Registry</a>
+        <a href="/tree-map">Tree Map</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- AUTHENTICATION -->
+
+    <section class="card">
+
+        <h2>1. Development Authentication</h2>
+
+        <div class="controls">
+
+            <div class="field">
+
+                <label for="token">
+                    Development Access Token
+                </label>
+
+                <input
+                    type="password"
+                    id="token"
+                    autocomplete="off"
+                    placeholder="Field Officer, Admin or Auditor token"
+                >
+
+            </div>
+
+            <button id="connectBtn" type="button">
+                Load Scenario Options
+            </button>
+
+            <button
+                id="clearBtn"
+                type="button"
+                class="secondary"
+            >
+                Clear Token
+            </button>
+
+        </div>
+
+        <p id="message" role="status">
+            Enter your development token to begin.
+        </p>
+
+        <p class="info">
+            The planner uses the existing Day 12 growth
+            model and requires authentication.
+            No tokens are stored in browser storage.
+        </p>
+
+    </section>
+
+    <!-- WARNING -->
+
+    <section class="card">
+
+        <h2>2. Scientific Limitations</h2>
+
+        <div class="notice">
+            RESEARCH DEMONSTRATION ONLY
+
+            The growth parameters and environmental
+            factors are synthetic, uncalibrated
+            assumptions.
+
+            Projections show modelled changes in
+            living-biomass carbon stock expressed
+            as CO₂, not verified net CO₂ removal
+            or carbon credits.
+        </div>
+
+        <p class="info">
+            Only districts and species with existing
+            Day 12 demonstration presets are selectable.
+            This planner does not automatically use
+            the live environmental data of all 25 districts.
+        </p>
+
+    </section>
+
+    <!-- SCENARIO FORM -->
+
+    <section class="card">
+
+        <h2>3. Create a Planting Scenario</h2>
+
+        <form id="scenarioForm">
+
+            <div class="controls">
+
+                <div class="field">
+
+                    <label for="district">
+                        District
+                    </label>
+
+                    <select id="district" disabled required>
+                        <option value="">
+                            Connect first
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="species">
+                        Tree Species
+                    </label>
+
+                    <select id="species" disabled required>
+                        <option value="">
+                            Connect first
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="treeCount">
+                        Number of Trees
+                    </label>
+
+                    <input
+                        id="treeCount"
+                        type="number"
+                        min="1"
+                        max="100000"
+                        step="1"
+                        value="100"
+                        required
+                        disabled
+                    >
+
+                </div>
+
+                <button
+                    id="runBtn"
+                    type="submit"
+                    disabled
+                >
+                    Run Scenario
+                </button>
+
+            </div>
+
+        </form>
+
+        <p class="info">
+            The model starts at tree age 5 years
+            and projects forward by 1, 5, 10
+            and 20 years.
+
+            The total assumes identical growth
+            conditions for every tree in the scenario.
+        </p>
+
+    </section>
+
+    <!-- RESULTS -->
+
+    <section class="card">
+
+        <h2>4. Scenario Results</h2>
+
+        <div id="scenarioSummary">
+            <p class="empty">
+                No scenario calculated yet.
+            </p>
+        </div>
+
+        <div id="scenarioChart"></div>
+
+    </section>
+
+    <!-- RESULTS TABLE -->
+
+    <section class="card">
+
+        <h2>5. Growth Projection Table</h2>
+
+        <p class="info">
+            Values represent changes in modelled
+            living-biomass CO₂ stock from the
+            starting age, not annual CO₂ removal.
+        </p>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Years Forward</th>
+                        <th>End Age</th>
+                        <th>Per-Tree Stock Change</th>
+                        <th>Total Stock Change</th>
+                        <th>Environmental Modifier</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resultsRows">
+                    <tr>
+                        <td colspan="5" class="empty">
+                            Run a scenario to view projections.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- WARNINGS -->
+
+    <section class="card">
+
+        <h2>6. Model Assumptions and Warnings</h2>
+
+        <div id="warnings">
+
+            <p class="info">
+                Model warnings will appear after
+                a scenario is calculated.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+// ==========================================
+// 1. CONFIGURATION
+// ==========================================
+
+const OPTIONS_API = "/api/scenario-planner/options";
+
+const RUN_API = "/api/scenario-planner/run";
+
+const byId = id => document.getElementById(id);
+
+let optionsReady = false;
+
+let requestVersion = 0;
+
+
+// ==========================================
+// 2. STATUS MESSAGE
+// ==========================================
+
+function setMessage(text, isError = false) {
+
+    const element = byId("message");
+
+    element.textContent = text;
+
+    element.className = isError
+        ? "error"
+        : "success";
+}
+
+
+// ==========================================
+// 3. SAFE TEXT HELPER
+// ==========================================
+
+function addText(parent, text, tag = "p") {
+
+    const element = document.createElement(tag);
+
+    element.textContent = String(text);
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+
+// ==========================================
+// 4. NUMBER FORMATTING
+// ==========================================
+
+function formatNumber(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return "Unavailable";
+    }
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "Unavailable";
+    }
+
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+    }).format(number);
+}
+
+
+function formatCo2(value) {
+
+    return formatNumber(value) + " kg CO₂";
+}
+
+
+// ==========================================
+// 5. RESET RESULTS
+// ==========================================
+
+function resetResults() {
+
+    byId("scenarioSummary").textContent =
+        "No scenario calculated yet.";
+
+    byId("scenarioChart").replaceChildren();
+
+    byId("resultsRows").replaceChildren();
+
+    const row = byId("resultsRows").insertRow();
+
+    const cell = row.insertCell();
+
+    cell.colSpan = 5;
+
+    cell.className = "empty";
+
+    cell.textContent =
+        "Run a scenario to view projections.";
+
+    byId("warnings").textContent =
+        "Model warnings will appear here.";
+}
+
+
+// ==========================================
+// 6. RESET OPTIONS
+// ==========================================
+
+function resetOptions() {
+
+    requestVersion += 1;
+
+    optionsReady = false;
+
+    for (const id of ["district", "species"]) {
+
+        const element = byId(id);
+
+        element.replaceChildren();
+
+        element.add(
+            new Option("Connect first", "")
+        );
+
+        element.disabled = true;
+    }
+
+    byId("treeCount").disabled = true;
+
+    byId("runBtn").disabled = true;
+
+    resetResults();
+}
+
+
+// ==========================================
+// 7. AUTHENTICATED REQUEST
+// ==========================================
+
+async function apiRequest(path, method = "GET", body = null) {
+
+    const token = byId("token").value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Enter a development token first."
+        );
+    }
+
+    const settings = {
+
+        method: method,
+
+        headers: {
+            "Authorization": "Bearer " + token
+        },
+
+        cache: "no-store"
+    };
+
+    if (body !== null) {
+
+        settings.headers["Content-Type"] =
+            "application/json";
+
+        settings.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(
+        path,
+        settings
+    );
+
+    const data = await response.json().catch(
+        () => ({})
+    );
+
+    if (!response.ok) {
+
+        const detail = typeof data.detail === "string"
+            ? data.detail
+            : "Request failed";
+
+        throw new Error(
+            "HTTP " +
+            response.status +
+            ": " +
+            detail
+        );
+    }
+
+    return data;
+}
+
+
+// ==========================================
+// 8. LOAD SCENARIO OPTIONS
+// ==========================================
+
+async function loadOptions() {
+
+    const version = ++requestVersion;
+
+    optionsReady = false;
+
+    byId("runBtn").disabled = true;
+
+    resetResults();
+
+    setMessage("Loading scenario options...");
+
+    try {
+
+        const data = await apiRequest(
+            OPTIONS_API
+        );
+
+        if (version !== requestVersion) {
+            return;
+        }
+
+        if (
+            !Array.isArray(data.districts) ||
+            !Array.isArray(data.species)
+        ) {
+            throw new Error(
+                "Unexpected scenario options response."
+            );
+        }
+
+        for (const [id, values] of [
+            ["district", data.districts],
+            ["species", data.species]
+        ]) {
+
+            const select = byId(id);
+
+            select.replaceChildren();
+
+            for (const item of values) {
+
+                select.add(
+                    new Option(item, item)
+                );
+            }
+
+            select.disabled = values.length === 0;
+        }
+
+        optionsReady = (
+            data.districts.length > 0 &&
+            data.species.length > 0
+        );
+
+        byId("treeCount").disabled =
+            !optionsReady;
+
+        byId("runBtn").disabled =
+            !optionsReady;
+
+        setMessage(
+            optionsReady
+                ? "Connected successfully. Scenario options loaded."
+                : "No scenario presets are available.",
+            !optionsReady
+        );
+
+    } catch (error) {
+
+        if (version !== requestVersion) {
+            return;
+        }
+
+        resetOptions();
+
+        setMessage(
+            error.message,
+            true
+        );
+    }
+}
+
+
+// ==========================================
+// 9. RUN SCENARIO
+// ==========================================
+
+async function runScenario(event) {
+
+    event.preventDefault();
+
+    if (!optionsReady) {
+
+        setMessage(
+            "Load scenario options first.",
+            true
+        );
+
+        return;
+    }
+
+    const count = Number(
+        byId("treeCount").value
+    );
+
+    if (
+        !Number.isSafeInteger(count) ||
+        count < 1 ||
+        count > 100000
+    ) {
+
+        setMessage(
+            "Enter a whole-number tree count between 1 and 100000.",
+            true
+        );
+
+        return;
+    }
+
+    const payload = {
+
+        district: byId("district").value,
+
+        species: byId("species").value,
+
+        number_of_trees: count
+    };
+
+    const version = ++requestVersion;
+
+    byId("runBtn").disabled = true;
+
+    resetResults();
+
+    setMessage(
+        "Calculating hypothetical growth scenario..."
+    );
+
+    try {
+
+        const data = await apiRequest(
+            RUN_API,
+            "POST",
+            payload
+        );
+
+        if (version !== requestVersion) {
+            return;
+        }
+
+        if (
+            data.status !== "ok" ||
+            !Array.isArray(data.projections)
+        ) {
+
+            throw new Error(
+                "Unexpected model response."
+            );
+        }
+
+        renderScenario(data);
+
+        setMessage(
+            "Scenario calculated successfully. " +
+            "Results are hypothetical and unverified."
+        );
+
+    } catch (error) {
+
+        if (version !== requestVersion) {
+            return;
+        }
+
+        setMessage(
+            error.message,
+            true
+        );
+
+    } finally {
+
+        if (version === requestVersion) {
+
+            byId("runBtn").disabled =
+                !optionsReady;
+        }
+    }
+}
+
+
+// ==========================================
+// 10. RENDER SCENARIO SUMMARY
+// ==========================================
+
+function renderScenario(data) {
+
+    const summary = byId("scenarioSummary");
+
+    summary.replaceChildren();
+
+    addText(
+        summary,
+        data.species +
+        " — " +
+        data.district,
+        "h3"
+    );
+
+    addText(
+        summary,
+        "Hypothetical number of trees: " +
+        formatNumber(data.number_of_trees)
+    );
+
+    addText(
+        summary,
+        "Metric: Change in living-biomass " +
+        "carbon stock expressed as CO₂."
+    );
+
+    const stats = document.createElement("div");
+
+    stats.className = "stats";
+
+    const latest = data.projections.at(-1);
+
+    const cards = [
+
+        [
+            "Trees in Scenario",
+            formatNumber(data.number_of_trees)
+        ],
+
+        [
+            "Projection Horizon",
+            latest
+                ? latest.years_from_start + " years"
+                : "Unavailable"
+        ],
+
+        [
+            "Total Stock Change at Horizon",
+            latest
+                ? formatCo2(
+                    latest.total_living_stock_change_kgco2
+                )
+                : "Unavailable"
+        ]
+    ];
+
+    for (const [label, value] of cards) {
+
+        const card = document.createElement("div");
+
+        card.className = "stat";
+
+        addText(
+            card,
+            label,
+            "span"
+        );
+
+        addText(
+            card,
+            value,
+            "strong"
+        );
+
+        stats.appendChild(card);
+    }
+
+    summary.appendChild(stats);
+
+    const notice = addText(
+        summary,
+        "SYNTHETIC, UNCALIBRATED MODEL OUTPUT. " +
+        "This is not verified CO₂ removal " +
+        "and cannot be used as carbon credits."
+    );
+
+    notice.className = "notice";
+
+    renderChart(data.projections);
+
+    renderTable(data.projections);
+
+    renderWarnings(data);
+}
+
+
+// ==========================================
+// 11. GROWTH COMPARISON CHART
+// ==========================================
+
+function renderChart(projections) {
+
+    const container = byId("scenarioChart");
+
+    container.replaceChildren();
+
+    addText(
+        container,
+        "Modelled Total Living-Stock Changes",
+        "h3"
+    );
+
+    addText(
+        container,
+        "Each bar shows the stock change from " +
+        "the starting age to that future year, " +
+        "not an annual absorption rate."
+    ).className = "info";
+
+    const values = projections.map(
+        item => Number(
+            item.total_living_stock_change_kgco2
+        )
+    );
+
+    const maximum = Math.max(
+        0,
+        ...values
+            .filter(Number.isFinite)
+            .map(Math.abs)
+    );
+
+    for (const projection of projections) {
+
+        const value = Number(
+            projection.total_living_stock_change_kgco2
+        );
+
+        const row = document.createElement("div");
+
+        row.className = "chart-row";
+
+        addText(
+            row,
+            "Year " + projection.years_from_start,
+            "strong"
+        );
+
+        const background =
+            document.createElement("div");
+
+        background.className = "bar-background";
+
+        const bar = document.createElement("div");
+
+        bar.className =
+            value < 0 ? "bar negative" : "bar";
+
+        bar.style.width = (
+            maximum > 0 && Number.isFinite(value)
+                ? Math.abs(value) / maximum * 100
+                : 0
+        ) + "%";
+
+        background.appendChild(bar);
+
+        row.appendChild(background);
+
+        const label = addText(
+            row,
+            formatCo2(
+                projection.total_living_stock_change_kgco2
+            ),
+            "strong"
+        );
+
+        label.className = "chart-value";
+
+        container.appendChild(row);
+    }
+}
+
+
+// ==========================================
+// 12. PROJECTION TABLE
+// ==========================================
+
+function renderTable(projections) {
+
+    const tbody = byId("resultsRows");
+
+    tbody.replaceChildren();
+
+    for (const item of projections) {
+
+        const row = tbody.insertRow();
+
+        const values = [
+
+            item.years_from_start,
+
+            formatNumber(
+                item.end_age_years
+            ),
+
+            formatCo2(
+                item.per_tree_living_stock_change_kgco2
+            ),
+
+            formatCo2(
+                item.total_living_stock_change_kgco2
+            ),
+
+            formatNumber(
+                item.environmental_modifier
+            )
+        ];
+
+        for (const value of values) {
+
+            const cell = row.insertCell();
+
+            cell.textContent = String(value);
+        }
+    }
+}
+
+
+// ==========================================
+// 13. WARNINGS AND MODEL INFORMATION
+// ==========================================
+
+function renderWarnings(data) {
+
+    const container = byId("warnings");
+
+    container.replaceChildren();
+
+    if (data.model) {
+
+        addText(
+            container,
+            "Model source: " +
+            data.model.source
+        );
+
+        addText(
+            container,
+            "Scientific status: " +
+            data.model.scientific_status
+        );
+
+        addText(
+            container,
+            "Starting age: " +
+            data.model.start_age_years +
+            " years"
+        );
+    }
+
+    if (Array.isArray(data.warnings)) {
+
+        for (const warning of data.warnings) {
+
+            const paragraph = addText(
+                container,
+                warning
+            );
+
+            paragraph.className = "notice";
+        }
+    }
+
+    addText(
+        container,
+        "No database records were changed by this scenario."
+    ).className = "info";
+}
+
+
+// ==========================================
+// 14. EVENT LISTENERS
+// ==========================================
+
+byId("connectBtn").addEventListener(
+    "click",
+    loadOptions
+);
+
+byId("clearBtn").addEventListener(
+    "click",
+    () => {
+
+        byId("token").value = "";
+
+        resetOptions();
+
+        setMessage(
+            "Development token cleared."
+        );
+    }
+);
+
+byId("token").addEventListener(
+    "input",
+    () => {
+
+        resetOptions();
+
+        setMessage(
+            "Token changed. Load scenario options again."
+        );
+    }
+);
+
+byId("scenarioForm").addEventListener(
+    "submit",
+    runScenario
+);
+
+</script>
+
+</body>
+</html>

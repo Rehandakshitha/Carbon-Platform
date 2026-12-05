@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Platform | Approval Workflow</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f3f6f4;
+        color: #18382c;
+        font-family: Arial, sans-serif;
+    }
+
+    header {
+        background: #174a34;
+        color: white;
+        padding: 25px 35px;
+    }
+
+    header h1 {
+        margin: 0 0 7px;
+    }
+
+    header p {
+        margin: 0;
+        color: #d8ebe0;
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 25px auto;
+        padding: 0 18px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .card {
+        background: white;
+        border: 1px solid #dce6df;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    h2 {
+        margin-top: 0;
+        font-size: 19px;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin: 13px 0 6px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #b9c9be;
+        border-radius: 7px;
+        font: inherit;
+    }
+
+    textarea {
+        min-height: 150px;
+        font-family: Consolas, monospace;
+    }
+
+    button {
+        padding: 11px 16px;
+        margin: 7px 6px 0 0;
+        border: none;
+        border-radius: 7px;
+        background: #23734e;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #18583a;
+    }
+
+    button.secondary {
+        background: #596d63;
+    }
+
+    button.danger {
+        background: #a63b3b;
+    }
+
+    .help {
+        font-size: 13px;
+        color: #63776c;
+        line-height: 1.5;
+    }
+
+    pre {
+        background: #172b22;
+        color: #e4f7e9;
+        padding: 17px;
+        border-radius: 8px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 100px;
+    }
+
+    @media (max-width: 720px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Carbon Platform</h1>
+    <p>Add Data — Submission & Approval Workflow</p>
+</header>
+
+<main>
+
+    <section class="card">
+        <h2>1. Development Authentication</h2>
+
+        <label for="token">Development Access Token</label>
+
+        <input
+            id="token"
+            type="password"
+            placeholder="Paste your farmer, officer or admin token"
+            autocomplete="off"
+        >
+
+        <p class="help">
+            Your token determines your permissions.
+            Roles are checked by the server.
+            Tokens are not saved in browser storage.
+            Local development use only.
+        </p>
+
+        <button
+            class="secondary"
+            onclick="clearToken()"
+        >
+            Clear Token
+        </button>
+    </section>
+
+    <div class="grid">
+
+        <section class="card">
+            <h2>2. Create or Edit Draft</h2>
+
+            <label for="recordType">Record Type</label>
+
+            <select id="recordType" onchange="changeTemplate()">
+                <option value="tree">Tree</option>
+                <option value="measurement">Measurement</option>
+            </select>
+
+            <label for="payload">Record Data (JSON)</label>
+
+            <textarea id="payload" spellcheck="false"></textarea>
+
+            <p class="help">
+                Replace sample IDs with existing database IDs.
+                Drafts can be incomplete, but submission
+                requires valid data.
+            </p>
+
+            <button onclick="createDraft()">
+                Create Draft
+            </button>
+
+            <button
+                class="secondary"
+                onclick="editDraft()"
+            >
+                Update Draft
+            </button>
+        </section>
+
+        <section class="card">
+            <h2>3. Submit for Approval</h2>
+
+            <label for="submissionId">Submission ID</label>
+
+            <input
+                id="submissionId"
+                type="number"
+                min="1"
+                placeholder="Enter submission ID"
+            >
+
+            <button onclick="submitDraft()">
+                Submit for Review
+            </button>
+
+            <button
+                class="secondary"
+                onclick="viewSubmission()"
+            >
+                View Submission & Audit
+            </button>
+
+            <p class="help">
+                After submission, the draft cannot
+                be edited. Only its creator can submit it.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>4. Reviewer Queue</h2>
+
+            <p class="help">
+                Field officers and admins can inspect
+                pending submissions.
+            </p>
+
+            <button onclick="loadQueue()">
+                Refresh Review Queue
+            </button>
+
+            <pre id="queueOutput">No queue loaded.</pre>
+        </section>
+
+        <section class="card">
+            <h2>5. Review Submission</h2>
+
+            <p class="help">
+                Use the submission ID above.
+                Only an authorized reviewer other
+                than the creator may make a decision.
+            </p>
+
+            <label for="reviewReason">Review Reason</label>
+
+            <input
+                id="reviewReason"
+                type="text"
+                placeholder="Required when rejecting"
+            >
+
+            <button onclick="approveSubmission()">
+                Approve
+            </button>
+
+            <button
+                class="danger"
+                onclick="rejectSubmission()"
+            >
+                Reject
+            </button>
+        </section>
+
+    </div>
+
+    <section class="card">
+        <h2>API Result</h2>
+        <pre id="resultOutput">Ready.</pre>
+        <p class="help">
+            Approval changes staging status only.
+            It does not publish data to the main
+            tree or measurement registry.
+        </p>
+    </section>
+
+</main>
+
+<script>
+const treeTemplate = {
+    plot_id: 0,
+    species_id: 0,
+    tree_tag: "DAY16-DEMO-TREE-001",
+    planted_on: "2021-03-01",
+    approximate_age_years: 5
+};
+
+const measurementTemplate = {
+    tree_id: 0,
+    measured_at: "2026-11-27T09:00:00+05:30",
+    dbh_cm: 25,
+    height_m: 8
+};
+
+const tokenInput = document.getElementById("token");
+const payloadInput = document.getElementById("payload");
+const resultOutput = document.getElementById("resultOutput");
+const queueOutput = document.getElementById("queueOutput");
+const idInput = document.getElementById("submissionId");
+
+function showResult(value) {
+    resultOutput.textContent =
+        JSON.stringify(value, null, 2);
+}
+
+function clearToken() {
+    tokenInput.value = "";
+    showResult({
+        message: "Development token cleared"
+    });
+}
+
+function changeTemplate() {
+    const type = document.getElementById("recordType").value;
+
+    const sample = type === "tree"
+        ? treeTemplate
+        : measurementTemplate;
+
+    payloadInput.value = JSON.stringify(sample, null, 2);
+}
+
+function getPayload() {
+    try {
+        const value = JSON.parse(payloadInput.value);
+
+        if (
+            value === null ||
+            Array.isArray(value) ||
+            typeof value !== "object"
+        ) {
+            throw new Error("Payload must be a JSON object");
+        }
+
+        return value;
+    } catch (error) {
+        throw new Error(
+            "Invalid JSON payload: " + error.message
+        );
+    }
+}
+
+function getSubmissionId() {
+    const id = Number(idInput.value);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error(
+            "Enter a valid positive submission ID"
+        );
+    }
+
+    return id;
+}
+
+async function apiRequest(method, path, data) {
+    const token = tokenInput.value.trim();
+
+    if (!token) {
+        throw new Error(
+            "Paste a development access token first"
+        );
+    }
+
+    const headers = {
+        "Authorization": "Bearer " + token
+    };
+
+    const options = {
+        method: method,
+        headers: headers
+    };
+
+    if (data !== undefined) {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(path, options);
+
+    const result = await response.json().catch(() => ({
+        detail: "Could not read server response"
+    }));
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " + response.status + ": " +
+            JSON.stringify(result)
+        );
+    }
+
+    return result;
+}
+
+async function runAction(action) {
+    try {
+        showResult({ status: "Processing..." });
+
+        const result = await action();
+
+        showResult(result);
+        return result;
+    } catch (error) {
+        showResult({
+            status: "ERROR",
+            message: error.message
+        });
+        return null;
+    }
+}
+
+async function createDraft() {
+    await runAction(async () => {
+        const recordType =
+            document.getElementById("recordType").value;
+
+        const result = await apiRequest(
+            "POST",
+            "/api/workflow/drafts",
+            {
+                record_type: recordType,
+                payload: getPayload()
+            }
+        );
+
+        idInput.value = result.submission_id;
+        return result;
+    });
+}
+
+async function editDraft() {
+    await runAction(async () => {
+        return await apiRequest(
+            "PUT",
+            "/api/workflow/drafts/" + getSubmissionId(),
+            {
+                payload: getPayload()
+            }
+        );
+    });
+}
+
+async function submitDraft() {
+    await runAction(async () => {
+        return await apiRequest(
+            "POST",
+            "/api/workflow/drafts/" +
+                getSubmissionId() + "/submit"
+        );
+    });
+}
+
+async function viewSubmission() {
+    await runAction(async () => {
+        return await apiRequest(
+            "GET",
+            "/api/workflow/submissions/" +
+                getSubmissionId()
+        );
+    });
+}
+
+async function loadQueue() {
+    await runAction(async () => {
+        const result = await apiRequest(
+            "GET",
+            "/api/workflow/review-queue"
+        );
+
+        queueOutput.textContent =
+            JSON.stringify(result.items, null, 2);
+
+        return result;
+    });
+}
+
+async function approveSubmission() {
+    await runAction(async () => {
+        return await apiRequest(
+            "POST",
+            "/api/workflow/submissions/" +
+                getSubmissionId() + "/review",
+            {
+                decision: "approved",
+                reason: (
+                    document.getElementById(
+                        "reviewReason"
+                    ).value || null
+                )
+            }
+        );
+    });
+}
+
+async function rejectSubmission() {
+    await runAction(async () => {
+        const reason = document.getElementById(
+            "reviewReason"
+        ).value.trim();
+
+        if (!reason) {
+            throw new Error(
+                "Enter a reason before rejecting"
+            );
+        }
+
+        return await apiRequest(
+            "POST",
+            "/api/workflow/submissions/" +
+                getSubmissionId() + "/review",
+            {
+                decision: "rejected",
+                reason: reason
+            }
+        );
+    });
+}
+
+changeTemplate();
+</script>
+
+</body>
+</html>
